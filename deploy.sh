@@ -36,8 +36,8 @@ echo "Deploying ${PKGPATH} to ${CHAIN_ID}..."
 gnokey maketx addpkg \
   -pkgpath "$PKGPATH" \
   -pkgdir "$BUILD" \
-  -gas-fee 50000ugnot \
-  -gas-wanted 50000000 \
+  -gas-fee 100000ugnot \
+  -gas-wanted 90000000 \
   -max-deposit 5000000ugnot \
   -simulate "$SIMULATE" \
   -chainid "$CHAIN_ID" \
