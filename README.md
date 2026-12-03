@@ -8,8 +8,8 @@ Uhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date,
 
 Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
-- **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1` on Onyx (`onyx-1`), deployed in tx `sjiI0n7Xy05YY59rEfUByprGHfep1vDBuu9FThKeUqE=` at block 1603469
-- **Live app:** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1
+- **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3` on Onyx (`onyx-1`), deployed in tx `teFPu0GK3vuXPGu5pvC0rbm/XzEyDTCEgyWsmRSWpDE=` at block 1604740
+- **Live realm page (gnoweb):** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3
 - **Web app:** https://uhodl.pages.dev (connect with the Adena wallet)
 - **Project page:** https://uhodl.pages.dev/project.html
 - **Demo video:** *link*
@@ -42,7 +42,7 @@ You can also **extend** a lock. A lock can get longer but never shorter.
 ### With gnokey
 
 ```sh
-REALM=gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1
+REALM=gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3
 NET="-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443"
 
 # Create a goal: "Laptop", 50 GNOT target, locked 30 days, saving 2 GNOT now
@@ -158,7 +158,7 @@ DRY_RUN=1 ./deploy.sh <your-g1-address> <key-name>   # simulate first
 ./deploy.sh <your-g1-address> <key-name>             # deploy as .../uhodl/v1
 ```
 
-The script deploys under `gno.land/r/<your-address>/uhodl/v1`. It leaves out the test files to save storage deposit, and caps the deposit at 25 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v2`).
+The script deploys under `gno.land/r/<your-address>/uhodl/v1`. It leaves out the test files to save storage deposit, and caps the deposit at 25 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v4`). Earlier versions: v1 (goals only) is live; v2 stayed inert because its 5 GNOT deposit cap was too low.
 
 ## Honest limitations
 
