@@ -550,6 +550,10 @@ function planPreview() {
   const p = plans().find(x => x.days === pf.days) || plans()[0];
   const a = Number(pf.amount) || 0, r = Math.floor(a * U * p.rateBps / 10000);
   const over = a > 0 && a * U > p.maxDeposit;
+  if (p.maxDeposit <= 0) {
+    el.innerHTML = `The reward pool is empty, so plans can't pay a return yet. Add GNOT to the pool first.<div style="margin-top:10px"><button type="button" class="btn" data-act="fund">Add to pool</button></div>`;
+    return;
+  }
   el.innerHTML = a > 0
     ? `You lock <b>${esc(gnot(a * U))}</b> until ${esc(date(nowChain() + p.days * 86400))} and get back <b class="gain">${esc(gnot(a * U + r))}</b>.${over ? `<div style="color:var(--coral);margin-top:6px">The reward pool can cover up to ${esc(gnot(p.maxDeposit, 0))} right now.</div>` : ''}`
     : `Enter an amount to see what you'll get back. Minimum 0.1 GNOT.`;
@@ -623,6 +627,8 @@ document.addEventListener('submit', async e => {
   if (id === 'pform') {
     const a = Number(pf.amount), name = pf.name.trim() || pf.days + '-day plan';
     if (!(a >= 0.1)) return toast('Enter at least 0.1 GNOT', 'err');
+    const pl = plans().find(x => x.days === pf.days);
+    if (pl && a * U > pl.maxDeposit) return toast(pl.maxDeposit > 0 ? 'The reward pool can cover up to ' + gnot(pl.maxDeposit, 0) + ' right now' : 'The reward pool is empty: add to the pool first', 'err');
     closeModal();
     const ok = await tx('StartPlan', [name, pf.days], a * U, `Starting your ${pf.days}-day plan`);
     if (ok) { pf = { days: pf.days, amount: '', name: '' }; const n = S.mine.find(g => g.name === name && g.status === 'active'); if (n) location.hash = 'goal-' + n.id; }
