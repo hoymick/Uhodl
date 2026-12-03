@@ -222,6 +222,7 @@ var (
 
 func init(cur realm) {
 	self = txlink.Realm(cur.PkgPath())
+	selfAddr = cur.Address()
 	selfPath = strings.TrimPrefix(cur.PkgPath(), runtime.ChainDomain())
 }
 

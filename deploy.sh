@@ -1,30 +1,46 @@
 #!/usr/bin/env bash
-# Deploy Uhodl to the Gno.land Onyx testnet under your own address.
+# Deploy Uhodl (or its Gift Jar example) to the Gno.land Onyx testnet under
+# your own address.
 #
-# Usage:   ./deploy.sh <your-g1-address> <gnokey-key-name> [version]
-# Example: ./deploy.sh g1abc...xyz mykey v1
+# Usage:   ./deploy.sh <your-g1-address> <gnokey-key-name> [version] [giftjar]
 #
-# Add DRY_RUN=1 in front to simulate without broadcasting:
-#          DRY_RUN=1 ./deploy.sh g1abc...xyz mykey
+#   ./deploy.sh g1abc...xyz mykey v4            deploys gno.land/r/<addr>/uhodl/v4
+#   ./deploy.sh g1abc...xyz mykey v4 giftjar    deploys gno.land/r/<addr>/giftjar,
+#                                               wired to uhodl/v4
+#
+# Add DRY_RUN=1 in front to simulate without broadcasting.
 set -euo pipefail
 
 ADDR="${1:?your g1 address}"
 KEY="${2:?your gnokey key name}"
 VERSION="${3:-v1}"
+WHAT="${4:-uhodl}"
 
 CHAIN_ID="onyx-1"
 REMOTE="https://rpc.onyx.testnets.gno.land:443"
-PKGPATH="gno.land/r/${ADDR}/uhodl/${VERSION}"
-LOCAL_PATH="gno.land/r/uhodl/v0"
+UHODL_PATH="gno.land/r/${ADDR}/uhodl/${VERSION}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$(mktemp -d)"
 trap 'rm -rf "$BUILD"' EXIT
 
-# Copy the realm without its tests (they stay in the repo) and set its path.
-cp "$HERE"/realm/*.gno "$HERE"/realm/gnomod.toml "$BUILD"/
+if [[ "$WHAT" == "giftjar" ]]; then
+  PKGPATH="gno.land/r/${ADDR}/giftjar"
+  SRC="$HERE/giftjar"
+else
+  PKGPATH="$UHODL_PATH"
+  SRC="$HERE/realm"
+fi
+
+# Copy the package without its tests (they stay in the repo) and set its
+# path, plus the path of the Uhodl realm it imports.
+cp "$SRC"/*.gno "$SRC"/gnomod.toml "$BUILD"/
 rm -f "$BUILD"/*_test.gno
-sed -i.bak "s#${LOCAL_PATH}#${PKGPATH}#g" "$BUILD"/gnomod.toml && rm -f "$BUILD"/*.bak
+sed -i.bak \
+  -e "s#gno.land/r/uhodl/giftjar#${PKGPATH}#g" \
+  -e "s#gno.land/r/uhodl/v0#${UHODL_PATH}#g" \
+  "$BUILD"/*.gno "$BUILD"/gnomod.toml
+rm -f "$BUILD"/*.bak
 
 SIMULATE="test"
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
@@ -46,4 +62,4 @@ gnokey maketx addpkg \
 
 echo
 echo "Done. Open it (it can take a few seconds to be enabled):"
-echo "  https://onyx.testnets.gno.land/r/${ADDR}/uhodl/${VERSION}"
+echo "  https://onyx.testnets.gno.land/${PKGPATH#gno.land/}"

@@ -42,7 +42,7 @@ You can also **extend** a lock. A lock can get longer but never shorter.
 ### With gnokey
 
 ```sh
-REALM=gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3
+REALM=gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4
 NET="-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443"
 
 # Create a goal: "Laptop", 50 GNOT target, locked 30 days, saving 2 GNOT now
@@ -68,7 +68,7 @@ gnokey maketx call -pkgpath $REALM -func Withdraw -args 1 \
 - Start a 30/60/90-day plan with a live "you'll get back" preview, or a free goal; save or gift with one-tap amounts; add to the reward pool; break early with a confirmation that shows exactly what you lose; withdraw at the end.
 - Claymorphism design with light and night modes and a bottom tab bar on phones. Every number on screen comes from the contract.
 
-The app talks to the realm at `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3`. Change `CFG.pkg` at the top of the script to point it at your own deployment.
+The app talks to the realm at `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4`. Change `CFG.pkg` at the top of the script to point it at your own deployment.
 
 ## Pages
 
@@ -104,8 +104,8 @@ Limits: minimum deposit 0.1 GNOT; locks from 1 to 3,650 days; names up to 48 cha
 
 Returns are paid from a **reward pool funded in advance** (`FundRewards`, open to anyone). When a saver deposits into a plan, their return is **reserved from the pool at that moment**, so every return Uhodl promises is already held by the realm. If the pool can't cover a deposit, the deposit is refused rather than over-promised. Top-ups earn the plan rate for the days left.
 
-- **Kept to the end:** savings + reserved return + share of the community (penalty) pool.
-- **Broken early:** 90% of savings back; the reserved return goes back to the reward pool and the 10% penalty goes to savers who held on.
+- **Kept to the end:** savings + reserved return + share of the community pool (penalties from free goals).
+- **Broken early:** 90% of savings back. The reserved return **and the 10% penalty** go back into the reward pool, so every early break refills the pool that pays everyone's returns.
 - **Admin** (the deploying address) can `SetPlanRates` (capped at 30%, only for new deposits), `PausePlans`, `WithdrawRewards` (only coins nobody was promised) and `TransferAdmin`. The admin can never touch savers' balances or reserved returns.
 
 | Function | Who | What it does |
@@ -114,6 +114,18 @@ Returns are paid from a **reward pool funded in advance** (`FundRewards`, open t
 | `FundRewards()` | anyone | Adds the attached ugnot to the reward pool. |
 | `SetPlanRates(r30, r60, r90)`, `PausePlans(bool)`, `WithdrawRewards(amount)`, `TransferAdmin(addr)` | admin | Pool controls, limited as above. |
 | `PlanRate(days)`, `MaxPlanDeposit(days)`, `RewardPool()`, `RewardReserved()`, `Admin()` | anyone | Read-only views. |
+
+## Other contracts can pay into Uhodl
+
+Any Gno realm can pay into a Uhodl goal or plan: send coins to `uhodl.Address()`, then call `uhodl.DepositSent(cross(cur), goalID)` in the same transaction. Uhodl keeps an exact count of the coins it should hold, so it credits exactly what arrived, as a gift from the calling realm (plans earn their return on it too).
+
+```go
+b := banker.NewBanker(banker.BankerTypeRealmSend, cur)
+b.SendCoins(cur.Address(), uhodl.Address(), chain.Coins{{"ugnot", amount}})
+uhodl.DepositSent(cross(cur), goalID)
+```
+
+**[Gift Jar](giftjar/)** is a working example: send GNOT to a friend's savings goal with a note; the jar forwards it into Uhodl and shows a public wall of notes. A bounty board could pay winners straight into their savings the same way.
 
 ## How the community pool is shared
 
@@ -140,11 +152,11 @@ bonus(g)   = g.balance × acc / 10⁹ − g.debt      (computed when needed)
 
 ## Tests
 
-28 tests, all passing on Gno v1.8.1:
+32 tests (29 for Uhodl, 3 for Gift Jar), all passing on Gno v1.8.1:
 
 ```sh
-cd realm
-gno test -v .
+cd realm && gno test -v .
+cd ../giftjar && gno test -v .
 ```
 
 They cover the happy path, owner-only actions, gifts, streaks, penalty sharing in proportion to balance, forfeited bonuses, no early withdrawal and no double withdrawal, lock extension, input validation, rejection of foreign denoms and of realm callers, rendering and escaping, the JSON views, savings plans (returns paid at maturity, forfeited when broken, reservation refusing over-promises, pro-rata top-ups, fixed terms), limited admin controls, and solvency including the reward pool.
@@ -154,11 +166,12 @@ They cover the happy path, owner-only actions, gifts, streaks, penalty sharing i
 You need [`gnokey`](https://docs.gno.land/users/interact-with-gnokey) and a key funded from the faucet.
 
 ```sh
-DRY_RUN=1 ./deploy.sh <your-g1-address> <key-name>   # simulate first
-./deploy.sh <your-g1-address> <key-name>             # deploy as .../uhodl/v1
+DRY_RUN=1 ./deploy.sh <your-g1-address> <key-name> v4   # simulate first
+./deploy.sh <your-g1-address> <key-name> v4             # deploys .../uhodl/v4
+./deploy.sh <your-g1-address> <key-name> v4 giftjar     # deploys .../giftjar, wired to uhodl/v4
 ```
 
-The script deploys under `gno.land/r/<your-address>/uhodl/v1`. It leaves out the test files to save storage deposit, and caps the deposit at 25 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v4`). Earlier versions: v1 (goals only) is live; v2 stayed inert because its 5 GNOT deposit cap was too low.
+The script deploys under `gno.land/r/<your-address>/uhodl/<version>`. It leaves out the test files to save storage deposit, and caps the deposit at 25 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v5`). Earlier versions: v1 (goals only) and v3 (plans) are live; v2 stayed inert because its 5 GNOT deposit cap was too low. v4 adds pool refills and contract deposits.
 
 ## Honest limitations
 

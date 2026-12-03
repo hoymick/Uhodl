@@ -34,6 +34,7 @@ var (
 	rewardReserved int64 // promised to active plans
 	rewardFunded   int64 // all coins ever added to the reward pool
 	rewardPaid     int64 // returns paid to savers who kept their plans
+	rewardRefilled int64 // plan penalties that flowed back into the pool
 )
 
 func init() {
@@ -74,6 +75,7 @@ func FundRewards(cur realm) {
 	}
 	rewardPool += sent
 	rewardFunded += sent
+	held += sent
 }
 
 // SetPlanRates sets the return, in basis points for the whole term, of each

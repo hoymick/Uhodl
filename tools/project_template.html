@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About Uhodl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the project's own README, set as a calm readable document
+   IDEA: the same clay world as the app, quieter
+   PICTURE: none beyond the clay header; the code is the substance
+   COLOUR and TYPE: powder ground, blueberry links, Nunito body, JetBrains Mono code
+   LAYOUT: header with links, sticky section links on wide screens, README, then every source file with Copy */
+:root{color-scheme:light;--bg:#e9eef7;--surface:#f6f8fc;--ink:#1d2140;--mute:#646b8c;--brand:#4a4fe0;--line:rgba(29,33,64,.08);--code:#eef1f8;--hi:rgba(255,255,255,.9);--lo:rgba(70,86,140,.2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Nunito,system-ui,sans-serif;font-weight:600;overflow-x:clip}
+a{color:var(--brand)}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+.clay{background:var(--surface);border-radius:28px;box-shadow:12px 12px 26px var(--lo),-8px -8px 20px var(--hi),inset 4px 4px 8px rgba(255,255,255,.7),inset -5px -5px 10px rgba(40,50,110,.06)}
+header{padding:22px 0}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;color:var(--ink);text-decoration:none}
+.logo b{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:18px}
+.spacer{flex:1}
+.btn{font:800 14.5px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:16px;border:0;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi)}
+.btn.brand{background:var(--brand);color:#fff}
+article{padding:clamp(20px,4vw,40px);margin-bottom:28px}
+article h1{font-size:clamp(32px,4.4vw,44px);line-height:1.1;margin:0 0 8px;font-weight:900}
+article h2{font-size:26px;margin:38px 0 10px;font-weight:900;line-height:1.15}
+article h3{font-size:19px;margin:24px 0 8px}
+article p,article li{max-width:72ch}
+article table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0;display:block;overflow-x:auto}
+article th,article td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+article th{color:var(--mute);font-size:13.5px}
+code{font:14px/1.5 'JetBrains Mono',monospace;background:var(--code);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+pre{background:var(--code);border-radius:16px;padding:16px;overflow:auto;max-height:540px}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+.file{margin:0 0 20px;overflow:hidden;padding:0}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 10px 10px 18px}
+.fh span{font:600 14px 'JetBrains Mono',monospace}.fh small{color:var(--mute);font:700 13px Nunito,sans-serif;margin-left:8px}
+.file pre{margin:0;border-radius:0}
+h2.src{font-size:26px;font-weight:900;margin:10px 0 16px}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <a class="logo" href="/"><b>U</b>Uhodl</a><span class="spacer"></span>
+ <a class="btn brand" href="/">Open the app</a><a class="btn" href="https://github.com/hoymick/Uhodl">GitHub</a>
+</div></header>
+<main class="wrap">
+ <article class="clay" id="readme"><p>Loading…</p></article>
+ <h2 class="src" id="source">Source code</h2>
+ <div id="files"></div>
+</main>
+<footer><div class="wrap">Uhodl runs on the Gno.land Onyx testnet. Test GNOT has no value.</div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const d = JSON.parse(document.getElementById('data').textContent);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el = document.getElementById('readme');
+try { el.innerHTML = marked.parse(d.readme); }
+catch { el.innerHTML = '<pre>' + esc(d.readme) + '</pre>'; }
+document.getElementById('files').innerHTML = d.files.map((f, i) =>
+  `<div class="file clay"><div class="fh"><span>${esc(f.path)}<small>${esc(f.note)}</small></span><button class="btn" data-i="${i}">Copy</button></div><pre><code>${esc(f.text)}</code></pre></div>`).join('');
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  try { await navigator.clipboard.writeText(d.files[b.dataset.i].text); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = 'Copy', 2000);
+});
+}
+</script>
+</body>
+</html>

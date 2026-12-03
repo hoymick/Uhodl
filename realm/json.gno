@@ -68,6 +68,10 @@ func statsJSON() string {
 	b.WriteString(`,"rewardReserved":` + i64(rewardReserved))
 	b.WriteString(`,"rewardFunded":` + i64(rewardFunded))
 	b.WriteString(`,"rewardPaid":` + i64(rewardPaid))
+	b.WriteString(`,"rewardRefilled":` + i64(rewardRefilled))
+	b.WriteString(`,"realmDeposits":` + strconv.Itoa(realmDeposits))
+	b.WriteString(`,"realmDeposited":` + i64(realmDeposited))
+	b.WriteString(`,"address":` + jsonStr(selfAddr.String()))
 	b.WriteString(`,"plansPaused":` + strconv.FormatBool(plansPaused))
 	b.WriteString(`,"plans":[`)
 	for i, d := range planDays {

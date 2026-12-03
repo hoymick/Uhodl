@@ -198,7 +198,8 @@ const CFG = {
   rpc: 'https://rpc.onyx.testnets.gno.land:443',
   chainId: 'onyx-1',
   chainName: 'Gno.land Onyx',
-  pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3',
+  pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4',
+  jar: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar',
   web: 'https://onyx.testnets.gno.land'
 };
 const U = 1_000_000;
@@ -310,12 +311,12 @@ async function loadAccount() {
   const [bal, mine] = await Promise.all([balanceOf(S.addr), view('json/saver/' + S.addr).catch(() => ({ goals: [] }))]);
   S.bal = bal; S.mine = mine.goals || [];
 }
-async function tx(func, args, sendU, label) {
+async function tx(func, args, sendU, label, pkg = CFG.pkg) {
   if (!S.addr && !(await connect())) return false;
   const t = toast(label + '… confirm in Adena', 'wait');
   try {
     const r = await adena.DoContract({
-      messages: [{ type: '/vm.m_call', value: { caller: S.addr, send: sendU ? Math.round(sendU) + 'ugnot' : '', pkg_path: CFG.pkg, func, args: args.map(String) } }],
+      messages: [{ type: '/vm.m_call', value: { caller: S.addr, send: sendU ? Math.round(sendU) + 'ugnot' : '', pkg_path: pkg, func, args: args.map(String) } }],
       memo: 'Uhodl', networkInfo: { chainId: CFG.chainId, rpcUrl: CFG.rpc }
     });
     t.remove();
@@ -399,14 +400,14 @@ function planCard(p) {
 }
 function poolNote() {
   return `<div class="poolnote clay-in"><span class="bub" style="background:var(--butter);color:var(--butterink);width:40px;height:40px">${I.lock}</span>
-   <div><b>Your return is guaranteed.</b> Uhodl pays plan returns from a reward pool it funds in advance, and your return is set aside for you the moment you deposit, so it is already in the contract. If a plan can't be covered, it simply closes to new savers.</div></div>`;
+   <div><b>Your return is guaranteed.</b> Uhodl pays plan returns from a reward pool it funds in advance, and your return is set aside for you the moment you deposit, so it is already in the contract. Every early break refills the pool. If a plan can't be covered, it simply closes to new savers.</div></div>`;
 }
 
 // ---------- views ----------
 function home() {
   const st = S.stats, act = S.mine.filter(g => g.status === 'active');
   const saved = act.reduce((a, g) => a + g.balance, 0), ret = act.reduce((a, g) => a + g.reward, 0), bonus = act.reduce((a, g) => a + g.pendingBonus, 0);
-  const missing = S.missing ? `<div class="banner">The Uhodl contract (v3) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v3</code>, then refresh.</div>` : '';
+  const missing = S.missing ? `<div class="banner">The Uhodl contract (v4) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v4</code>, then refresh.</div>` : '';
   const hero = S.addr
     ? `<div><div class="lbl">Your savings</div><div class="big num">${esc(num(saved))} <small>GNOT</small></div>
        <div class="meta"><div><span>Returns on the way</span><b class="num">+${esc(num(ret))}</b></div><div><span>Pool bonus</span><b class="num">+${esc(num(bonus))}</b></div><div><span>Wallet</span><b class="num">${S.bal == null ? '–' : esc(num(S.bal, 1))}</b></div></div>
@@ -428,7 +429,8 @@ function home() {
      <div class="fact clay"><span>Locked by all savers</span><b class="num">${st ? esc(gnot(st.totalLocked, 1)) : '–'}</b></div>
      <div class="fact clay"><span>Active plans and goals</span><b class="num">${st ? st.activeGoals : '–'}</b></div>
      <div class="fact clay"><span>Returns paid so far</span><b class="num gain">${st ? esc(gnot(st.rewardPaid + st.totalBonusPaid)) : '–'}</b></div>
-     <div class="fact clay"><span>Reward pool available</span><b class="num">${st ? esc(gnot(st.rewardPool)) : '–'}</b></div>
+     <div class="fact clay"><span>Refilled by early breaks</span><b class="num">${st ? esc(gnot(st.rewardRefilled || 0)) : '–'}</b></div>
+     <div class="fact clay"><span>Paid in by other apps</span><b class="num">${st ? esc(gnot(st.realmDeposited || 0)) : '–'}</b></div>
      <div class="fact clay"><span>Locks kept / broken</span><b class="num">${st ? st.kept + ' / ' + st.broken : '–'}</b></div>
     </div></div>
   </div>
@@ -444,7 +446,7 @@ function plansView() {
    <div class="step clay pad"><span class="bub" style="background:var(--mint);color:var(--mintink)">${I.plan}</span><h3>Pick a plan</h3><p>30, 60 or 90 days. The longer you lock, the more you earn.</p></div>
    <div class="step clay pad"><span class="bub" style="background:var(--sky);color:var(--brand2)">${I.coin}</span><h3>Your return is set aside</h3><p>The moment you deposit, your return moves from the reward pool into your plan.</p></div>
    <div class="step clay pad"><span class="bub" style="background:var(--lilac);color:var(--lilacink)">${I.unlock}</span><h3>Collect at the end</h3><p>Get your savings, your return, and a share of penalties from people who broke early.</p></div>
-   <div class="step clay pad"><span class="bub" style="background:var(--peach);color:var(--peachink)">${I.x}</span><h3>Break early</h3><p>Get 90% back. Your return goes back to the pool and the 10% goes to savers who held on.</p></div>
+   <div class="step clay pad"><span class="bub" style="background:var(--peach);color:var(--peachink)">${I.x}</span><h3>Break early</h3><p>Get 90% back. Your return and the 10% penalty go back into the pool that pays everyone's returns.</p></div>
   </div>`;
 }
 function goalsView() {
@@ -467,7 +469,9 @@ function goalPage(g) {
   if (g.status === 'active' && k === 'locked') {
     acts += `<div class="clay pad"><h3>${mine ? 'Add money' : 'Send a gift'}</h3><p class="mute small">${g.plan ? 'Top-ups earn the plan rate for the days left.' : mine ? 'Stays locked until ' + esc(date(g.unlockAt)) + '.' : 'Your gift goes to ' + esc(short(g.owner)) + ' when the lock ends.'}</p>
      <div class="row" style="margin:12px 0">${[1, 5, 10, 25].map(a => `<button class="chip" data-amt="${a}">${a} GNOT</button>`).join('')}</div>
-     <div class="row"><input id="damt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Amount in GNOT" style="flex:1;min-width:140px"><button class="btn brand" data-act="deposit">${mine ? 'Save' : 'Send gift'}</button></div></div>
+     ${mine ? '' : `<input id="dnote" type="text" maxlength="80" placeholder="Add a note (optional)" style="margin-bottom:10px" autocomplete="off">`}
+     <div class="row"><input id="damt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Amount in GNOT" style="flex:1;min-width:140px"><button class="btn brand" data-act="deposit">${mine ? 'Save' : 'Send gift'}</button></div>
+     ${mine ? '' : `<p class="mute small" style="margin:10px 0 0">Gifts with a note go through <a href="${esc(CFG.web + CFG.jar.replace('gno.land', ''))}" target="_blank" rel="noopener">Gift Jar</a>, a separate contract that pays into Uhodl for you.</p>`}</div>
      <div class="clay pad"><h3>Share</h3><p class="mute small">Family and friends can gift into this from its link.</p><button class="btn" data-act="share">Copy link</button></div>`;
     if (mine && !g.plan) acts += `<div class="clay pad"><h3>Lock it longer</h3><div class="row" style="margin-top:10px">${[7, 30, 90].map(x => `<button class="chip" data-extend="${x}">+${x} days</button>`).join('')}</div></div>`;
     if (mine) acts += `<div class="clay pad"><h3>Need it now?</h3><p class="mute small">Breaking early returns ${esc(gnot(g.balance - pen))}${g.reward ? ' and cancels your ' + esc(gnot(g.reward)) + ' return' : ''}.</p><button class="btn soft-coral" data-act="break">Break early</button></div>`;
@@ -511,6 +515,7 @@ function adminView() {
     <div class="fact clay"><span>Promised to savers</span><b class="num">${esc(gnot(st.rewardReserved))}</b></div>
     <div class="fact clay"><span>Returns paid out</span><b class="num gain">${esc(gnot(st.rewardPaid))}</b></div>
     <div class="fact clay"><span>Funded all-time</span><b class="num">${esc(gnot(st.rewardFunded))}</b></div>
+    <div class="fact clay"><span>Refilled by early breaks</span><b class="num gain">${esc(gnot(st.rewardRefilled || 0))}</b></div>
     ${plans().map(p => `<div class="fact clay"><span>Room in ${p.days}-day plans</span><b class="num">${esc(gnot(p.maxDeposit, 0))}</b></div>`).join('')}
     <div class="fact clay"><span>New plans</span><b>${st.plansPaused ? 'Paused' : 'Open'}</b></div>
    </div>
@@ -625,6 +630,8 @@ document.addEventListener('click', async e => {
   if (a === 'deposit' && g) {
     const v = Number($('damt').value);
     if (!(v >= 0.1)) { toast('Enter at least 0.1 GNOT', 'err'); $('damt').focus(); return; }
+    const note = $('dnote') ? $('dnote').value.trim() : '';
+    if (note) return tx('Gift', [g.id, note], v * U, `Sending ${gnot(v * U)} with your note`, CFG.jar);
     return tx('Deposit', [g.id], v * U, `Saving ${gnot(v * U)}`);
   }
   if (a === 'withdraw' && g) return tx('Withdraw', [g.id], 0, 'Withdrawing');

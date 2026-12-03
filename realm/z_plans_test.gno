@@ -84,10 +84,22 @@ func TestBreakingAPlanReturnsTheRewardToThePool(cur realm, t *testing.T) {
 	before := balanceOf(dave)
 	hodl.BreakEarly(cross(cur), id)
 	uassert.Equal(t, before+45*gnot, balanceOf(dave), "90% back, no return")
-	uassert.Equal(t, pool0, hodl.RewardPool(), "the promised return goes back to the pool")
+	uassert.Equal(t, pool0+5*gnot, hodl.RewardPool(), "the promised return and the 5 GNOT penalty go to the reward pool")
 	g := hodl.GetGoal(id)
 	uassert.Equal(t, int64(0), g.Reward)
 	uassert.Equal(t, int64(2_500_000), g.RewardForfeit)
+}
+
+func TestOnlyPlanPenaltiesRefillThePool(cur realm, t *testing.T) {
+	// A free goal's penalty is shared with savers, not added to the reward pool.
+	testing.SetRealm(testing.NewUserRealm(dave))
+	send(20 * gnot)
+	id := hodl.CreateGoal(cross(cur), "Free goal", 20, 30)
+	pool0 := hodl.RewardPool()
+	testing.SetRealm(testing.NewUserRealm(dave))
+	hodl.BreakEarly(cross(cur), id)
+	uassert.Equal(t, pool0, hodl.RewardPool())
+	uassert.True(t, strings.Contains(hodl.Render("json/stats"), `"rewardRefilled":`))
 }
 
 func TestTopUpEarnsForTheTimeLeft(cur realm, t *testing.T) {

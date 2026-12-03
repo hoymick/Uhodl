@@ -237,7 +237,15 @@ func BreakEarly(cur realm, id uint64) {
 	activeCount--
 
 	// Shares are removed first, so the breaker gets nothing back from the pool.
-	distribute(penalty + forfeit)
+	// A plan's penalty refills the reward pool that pays plan returns; a free
+	// goal's penalty is shared with the savers who keep their locks.
+	if g.Plan != 0 {
+		rewardPool += penalty
+		rewardRefilled += penalty
+		distribute(forfeit)
+	} else {
+		distribute(penalty + forfeit)
+	}
 
 	pay(cur, g.Owner, principal-penalty)
 }
@@ -331,6 +339,7 @@ func addDeposit(g *Goal, from address, amount int64, now time.Time) {
 	addShares(amount)
 	g.rewardDebt = debtFor(g.Balance)
 	totalSaved += amount
+	held += amount
 
 	if from == g.Owner {
 		g.Deposits++
@@ -357,6 +366,7 @@ func pay(cur realm, to address, amount int64) {
 	if amount <= 0 {
 		return
 	}
+	held -= amount
 	b := banker.NewBanker(banker.BankerTypeRealmSend, cur)
 	b.SendCoins(cur.Address(), to, chain.Coins{{denom, amount}})
 }
