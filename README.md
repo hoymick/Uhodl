@@ -68,7 +68,7 @@ gnokey maketx call -pkgpath $REALM -func Withdraw -args 1 \
 - Start a 30/60/90-day plan with a live "you'll get back" preview, or a free goal; save or gift with one-tap amounts; add to the reward pool; break early with a confirmation that shows exactly what you lose; withdraw at the end.
 - Claymorphism design with light and night modes and a bottom tab bar on phones. Every number on screen comes from the contract.
 
-The app talks to the realm at `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v2`. Change `CFG.pkg` at the top of the script to point it at your own deployment.
+The app talks to the realm at `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3`. Change `CFG.pkg` at the top of the script to point it at your own deployment.
 
 ## Pages
 
@@ -158,7 +158,7 @@ DRY_RUN=1 ./deploy.sh <your-g1-address> <key-name>   # simulate first
 ./deploy.sh <your-g1-address> <key-name>             # deploy as .../uhodl/v1
 ```
 
-The script deploys under `gno.land/r/<your-address>/uhodl/v1`. It leaves out the test files to save storage deposit, and caps the deposit at 5 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v2`).
+The script deploys under `gno.land/r/<your-address>/uhodl/v1`. It leaves out the test files to save storage deposit, and caps the deposit at 25 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v2`).
 
 ## Honest limitations
 

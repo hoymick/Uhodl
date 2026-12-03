@@ -38,7 +38,7 @@ gnokey maketx addpkg \
   -pkgdir "$BUILD" \
   -gas-fee 100000ugnot \
   -gas-wanted 90000000 \
-  -max-deposit 5000000ugnot \
+  -max-deposit 25000000ugnot \
   -simulate "$SIMULATE" \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \

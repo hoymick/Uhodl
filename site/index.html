@@ -198,7 +198,7 @@ const CFG = {
   rpc: 'https://rpc.onyx.testnets.gno.land:443',
   chainId: 'onyx-1',
   chainName: 'Gno.land Onyx',
-  pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v2',
+  pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3',
   web: 'https://onyx.testnets.gno.land'
 };
 const U = 1_000_000;
@@ -407,7 +407,7 @@ function poolNote() {
 function home() {
   const st = S.stats, act = S.mine.filter(g => g.status === 'active');
   const saved = act.reduce((a, g) => a + g.balance, 0), ret = act.reduce((a, g) => a + g.reward, 0), bonus = act.reduce((a, g) => a + g.pendingBonus, 0);
-  const missing = S.missing ? `<div class="banner">The Uhodl contract (v2) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v2</code>, then refresh.</div>` : '';
+  const missing = S.missing ? `<div class="banner">The Uhodl contract (v3) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v3</code>, then refresh.</div>` : '';
   const hero = S.addr
     ? `<div><div class="lbl">Your savings</div><div class="big num">${esc(num(saved))} <small>GNOT</small></div>
        <div class="meta"><div><span>Returns on the way</span><b class="num">+${esc(num(ret))}</b></div><div><span>Pool bonus</span><b class="num">+${esc(num(bonus))}</b></div><div><span>Wallet</span><b class="num">${S.bal == null ? '–' : esc(num(S.bal, 1))}</b></div></div>
