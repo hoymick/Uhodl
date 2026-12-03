@@ -339,6 +339,7 @@ async function loadStats() {
     S.offset = st.now - Math.floor(Date.now() / 1000);
   } catch (e) { S.missing = /not found|invalid|unknown/i.test(e.message); }
 }
+const isAdmin = () => !!(S.addr && S.stats && S.stats.admin && S.addr === S.stats.admin);
 const plans = () => (S.stats && S.stats.plans) || [{ days: 30, rateBps: 200, maxDeposit: 0 }, { days: 60, rateBps: 500, maxDeposit: 0 }, { days: 90, rateBps: 800, maxDeposit: 0 }];
 
 // ---------- picture ----------
@@ -365,6 +366,7 @@ function clayArt() {
 function drawChrome() {
   const h = location.hash.slice(1), cur = h.startsWith('goal-') ? '' : (h || 'home');
   const tabs = [['home', '#', 'Home', I.home], ['plans', '#plans', 'Plans', I.plan], ['goals', '#goals', 'My savings', I.goal], ['community', '#community', 'Community', I.people]];
+  if (isAdmin()) tabs.push(['admin', '#admin', 'Admin', I.pool]);
   $('tabs').innerHTML = tabs.map(([k, href, l]) => `<a href="${href}" class="${cur === k ? 'on' : ''}">${l}</a>`).join('');
   $('bottom').innerHTML = tabs.map(([k, href, l, icon]) => `<a href="${href}" class="${cur === k ? 'on' : ''}">${icon}<span>${l}</span></a>`).join('');
   $('theme').innerHTML = document.documentElement.dataset.theme === 'dark' ? I.sun : I.moon;
@@ -392,15 +394,12 @@ function planCard(p) {
    <div class="top"><span class="days">${p.days} days</span><span class="tag">${p.days === 90 ? 'Best return' : p.days === 30 ? 'Quick start' : 'Popular'}</span></div>
    <div class="rate num">${pctTxt(p.rateBps)}<small>return</small></div>
    <div class="ex">100 GNOT becomes <b>${esc(gnot(100 * U + 100 * U * p.rateBps / 10000))}</b> on ${esc(unlock)}.</div>
-   <div class="small mute">${!open ? 'This plan is closed right now.' : full ? 'Waiting for the reward pool to be topped up.' : 'Up to ' + esc(gnot(p.maxDeposit, 0)) + ' can join right now.'}</div>
+   <div class="small mute">${!open ? 'This plan is closed right now.' : full ? 'Fully booked right now. Check back soon.' : isAdmin() ? 'Room for ' + esc(gnot(p.maxDeposit, 0)) + ' more (admin view).' : 'Open now. Your return is set aside the moment you join.'}</div>
    <button class="btn wide" data-plan="${p.days}" ${!open || full ? 'disabled' : ''}>Start ${p.days}-day plan</button></div>`;
 }
 function poolNote() {
-  const st = S.stats;
-  return `<div class="poolnote clay-in"><span class="bub" style="background:var(--butter);color:var(--butterink);width:40px;height:40px">${I.pool}</span>
-   <div>Returns come from a reward pool funded in advance, and each saver's return is set aside the moment they deposit, so it is already in the contract.
-   Reward pool: <b>${st ? esc(gnot(st.rewardPool)) : '–'}</b> available, <b>${st ? esc(gnot(st.rewardReserved)) : '–'}</b> promised to savers.</div>
-   <button class="btn" data-act="fund" style="flex:none">Add to pool</button></div>`;
+  return `<div class="poolnote clay-in"><span class="bub" style="background:var(--butter);color:var(--butterink);width:40px;height:40px">${I.lock}</span>
+   <div><b>Your return is guaranteed.</b> Uhodl pays plan returns from a reward pool it funds in advance, and your return is set aside for you the moment you deposit, so it is already in the contract. If a plan can't be covered, it simply closes to new savers.</div></div>`;
 }
 
 // ---------- views ----------
@@ -502,6 +501,29 @@ function goalPage(g) {
   </div>`;
 }
 
+function adminView() {
+  if (!isAdmin()) return `<div class="clay empty"><b>Admin only</b><p class="mute">Connect the Uhodl admin wallet to manage the reward pool.</p><a class="btn" href="#">Home</a></div>`;
+  const st = S.stats, rate = d => (plans().find(p => p.days === d) || {}).rateBps || 0;
+  return `<div class="shd" style="margin-top:8px"><div><h1>Admin</h1><p class="mute">Only you see this. Savers never see the pool controls.</p></div></div>
+  <div class="cols">
+   <div class="facts">
+    <div class="fact clay"><span>Free in the pool</span><b class="num">${esc(gnot(st.rewardPool))}</b></div>
+    <div class="fact clay"><span>Promised to savers</span><b class="num">${esc(gnot(st.rewardReserved))}</b></div>
+    <div class="fact clay"><span>Returns paid out</span><b class="num gain">${esc(gnot(st.rewardPaid))}</b></div>
+    <div class="fact clay"><span>Funded all-time</span><b class="num">${esc(gnot(st.rewardFunded))}</b></div>
+    ${plans().map(p => `<div class="fact clay"><span>Room in ${p.days}-day plans</span><b class="num">${esc(gnot(p.maxDeposit, 0))}</b></div>`).join('')}
+    <div class="fact clay"><span>New plans</span><b>${st.plansPaused ? 'Paused' : 'Open'}</b></div>
+   </div>
+   <div class="acts">
+    <form class="clay pad" id="afund" novalidate><h3>Fund the reward pool</h3><p class="mute small">GNOT from your wallet. It becomes returns for savers.</p><div class="row"><input id="afamt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="50" style="flex:1;min-width:120px"><button class="btn brand">Add</button></div></form>
+    <form class="clay pad" id="arates" novalidate><h3>Plan returns</h3><p class="mute small">% for the whole term. 0 closes a plan. Max 30%. Applies to new deposits only.</p>
+     <div class="row">${[30, 60, 90].map(d => `<label style="flex:1;min-width:90px">${d} days<input id="ar${d}" type="number" min="0" max="30" step="0.1" value="${rate(d) / 100}"></label>`).join('')}</div><button class="btn" style="margin-top:12px">Save rates</button></form>
+    <div class="clay pad"><h3>${st.plansPaused ? 'New plans are paused' : 'New plans are open'}</h3><p class="mute small">Pausing stops new plans. Existing plans keep running.</p><button class="btn" data-act="pause">${st.plansPaused ? 'Resume new plans' : 'Pause new plans'}</button></div>
+    <form class="clay pad" id="awd" novalidate><h3>Withdraw unused rewards</h3><p class="mute small">Only coins nobody was promised: up to ${esc(gnot(st.rewardPool))}.</p><div class="row"><input id="awamt" type="number" min="0.000001" step="0.1" inputmode="decimal" placeholder="Amount" style="flex:1;min-width:120px"><button class="btn">Withdraw</button></div></form>
+   </div>
+  </div>`;
+}
+
 // ---------- router ----------
 async function route() {
   const h = location.hash.slice(1), m = /^goal-(\d+)$/.exec(h);
@@ -512,7 +534,7 @@ async function route() {
     window.scrollTo(0, 0); return;
   }
   S.goal = null;
-  $('app').innerHTML = ({ plans: plansView, goals: goalsView, community: communityView }[h] || home)();
+  $('app').innerHTML = ({ plans: plansView, goals: goalsView, community: communityView, admin: adminView }[h] || home)();
 }
 
 // ---------- modals ----------
@@ -551,11 +573,11 @@ function planPreview() {
   const a = Number(pf.amount) || 0, r = Math.floor(a * U * p.rateBps / 10000);
   const over = a > 0 && a * U > p.maxDeposit;
   if (p.maxDeposit <= 0) {
-    el.innerHTML = `The reward pool is empty, so plans can't pay a return yet. Add GNOT to the pool first.<div style="margin-top:10px"><button type="button" class="btn" data-act="fund">Add to pool</button></div>`;
+    el.innerHTML = isAdmin() ? `The reward pool is empty, so plans can't take savers yet.<div style="margin-top:10px"><a class="btn" href="#admin">Fund it in Admin</a></div>` : `This plan is fully booked right now. Check back soon.`;
     return;
   }
   el.innerHTML = a > 0
-    ? `You lock <b>${esc(gnot(a * U))}</b> until ${esc(date(nowChain() + p.days * 86400))} and get back <b class="gain">${esc(gnot(a * U + r))}</b>.${over ? `<div style="color:var(--coral);margin-top:6px">The reward pool can cover up to ${esc(gnot(p.maxDeposit, 0))} right now.</div>` : ''}`
+    ? `You lock <b>${esc(gnot(a * U))}</b> until ${esc(date(nowChain() + p.days * 86400))} and get back <b class="gain">${esc(gnot(a * U + r))}</b>.${over ? `<div style="color:var(--coral);margin-top:6px">This plan has room for up to ${esc(gnot(p.maxDeposit, 0))} right now.</div>` : ''}`
     : `Enter an amount to see what you'll get back. Minimum 0.1 GNOT.`;
 }
 let gf = { name: '', target: '', days: 30, first: '' };
@@ -592,6 +614,7 @@ document.addEventListener('click', async e => {
   if (a === 'close') return closeModal();
   if (a === 'new') return goalModal();
   if (a === 'fund') return fundModal();
+  if (a === 'pause') return tx('PausePlans', [!(S.stats && S.stats.plansPaused)], 0, S.stats && S.stats.plansPaused ? 'Resuming new plans' : 'Pausing new plans');
   if (b.dataset.plan) return planModal(Number(b.dataset.plan));
   if (b.dataset.pdays) { pf.days = Number(b.dataset.pdays); document.querySelectorAll('#pdays .chip').forEach(c => c.classList.toggle('on', c === b)); $('pname').placeholder = pf.days + '-day plan'; return planPreview(); }
   if (b.dataset.days) { gf.days = Number(b.dataset.days); document.querySelectorAll('#dchips .chip').forEach(c => c.classList.toggle('on', c === b)); $('funlock').textContent = date(nowChain() + gf.days * 86400); return; }
@@ -628,7 +651,7 @@ document.addEventListener('submit', async e => {
     const a = Number(pf.amount), name = pf.name.trim() || pf.days + '-day plan';
     if (!(a >= 0.1)) return toast('Enter at least 0.1 GNOT', 'err');
     const pl = plans().find(x => x.days === pf.days);
-    if (pl && a * U > pl.maxDeposit) return toast(pl.maxDeposit > 0 ? 'The reward pool can cover up to ' + gnot(pl.maxDeposit, 0) + ' right now' : 'The reward pool is empty: add to the pool first', 'err');
+    if (pl && a * U > pl.maxDeposit) return toast(pl.maxDeposit > 0 ? 'This plan has room for up to ' + gnot(pl.maxDeposit, 0) + ' right now' : 'This plan is fully booked right now', 'err');
     closeModal();
     const ok = await tx('StartPlan', [name, pf.days], a * U, `Starting your ${pf.days}-day plan`);
     if (ok) { pf = { days: pf.days, amount: '', name: '' }; const n = S.mine.find(g => g.name === name && g.status === 'active'); if (n) location.hash = 'goal-' + n.id; }
@@ -643,6 +666,21 @@ document.addEventListener('submit', async e => {
     const ok = await tx('CreateGoal', [name, target, gf.days], first * U, `Creating “${name}”`);
     if (ok) { gf = { name: '', target: '', days: 30, first: '' }; const n = S.mine.find(g => g.name === name && g.status === 'active'); if (n) location.hash = 'goal-' + n.id; }
     else goalModal();
+  }
+  if (id === 'afund') {
+    const a = Number($('afamt').value);
+    if (!(a >= 0.1)) return toast('Enter at least 0.1 GNOT', 'err');
+    return tx('FundRewards', [], a * U, `Adding ${gnot(a * U)} to the pool`);
+  }
+  if (id === 'arates') {
+    const r = [30, 60, 90].map(d => Math.round(Number($('ar' + d).value) * 100));
+    if (r.some(x => !(x >= 0 && x <= 3000))) return toast('Each rate must be between 0% and 30%', 'err');
+    return tx('SetPlanRates', r, 0, 'Saving rates');
+  }
+  if (id === 'awd') {
+    const a = Math.round(Number($('awamt').value) * U);
+    if (!(a > 0) || a > S.stats.rewardPool) return toast('You can withdraw up to ' + gnot(S.stats.rewardPool), 'err');
+    return tx('WithdrawRewards', [a], 0, 'Withdrawing unused rewards');
   }
   if (id === 'fform') {
     const a = Number($('famt').value);
