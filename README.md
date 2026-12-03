@@ -6,8 +6,8 @@ Uhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date,
 
 Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
-- **Realm:** `gno.land/r/<address>/uhodl/v1` on Onyx (`onyx-1`). *Fill in after deploying.*
-- **Live page:** `https://onyx.testnets.gno.land/r/<address>/uhodl/v1`
+- **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1` on Onyx (`onyx-1`), deployed in tx `sjiI0n7Xy05YY59rEfUByprGHfep1vDBuu9FThKeUqE=` at block 1603469
+- **Live app:** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1
 - **Project page:** https://uhodl.pages.dev
 - **Demo video:** *link*
 
@@ -39,7 +39,7 @@ You can also **extend** a lock. A lock can get longer but never shorter.
 ### With gnokey
 
 ```sh
-REALM=gno.land/r/<address>/uhodl/v1
+REALM=gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1
 NET="-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443"
 
 # Create a goal: "Laptop", 50 GNOT target, locked 30 days, saving 2 GNOT now
