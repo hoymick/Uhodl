@@ -63,6 +63,20 @@ func statsJSON() string {
 	b.WriteString(`,"minLockDays":` + strconv.Itoa(MinLockDays))
 	b.WriteString(`,"maxLockDays":` + strconv.Itoa(MaxLockDays))
 	b.WriteString(`,"maxNameLen":` + strconv.Itoa(MaxNameLen))
+	b.WriteString(`,"admin":` + jsonStr(admin.String()))
+	b.WriteString(`,"rewardPool":` + i64(rewardPool))
+	b.WriteString(`,"rewardReserved":` + i64(rewardReserved))
+	b.WriteString(`,"rewardFunded":` + i64(rewardFunded))
+	b.WriteString(`,"rewardPaid":` + i64(rewardPaid))
+	b.WriteString(`,"plansPaused":` + strconv.FormatBool(plansPaused))
+	b.WriteString(`,"plans":[`)
+	for i, d := range planDays {
+		if i > 0 {
+			b.WriteString(",")
+		}
+		b.WriteString(`{"days":` + strconv.Itoa(d) + `,"rateBps":` + i64(planRates[d]) + `,"maxDeposit":` + i64(MaxPlanDeposit(d)) + `}`)
+	}
+	b.WriteString("]")
 	b.WriteString("}")
 	return b.String()
 }
@@ -92,6 +106,10 @@ func goalJSON(g *Goal) string {
 	b.WriteString(`,"bonus":` + i64(g.Bonus))
 	b.WriteString(`,"penalty":` + i64(g.Penalty))
 	b.WriteString(`,"forfeit":` + i64(g.Forfeit))
+	b.WriteString(`,"plan":` + strconv.Itoa(g.Plan))
+	b.WriteString(`,"rateBps":` + i64(g.RateBps))
+	b.WriteString(`,"reward":` + i64(g.Reward))
+	b.WriteString(`,"rewardForfeit":` + i64(g.RewardForfeit))
 	b.WriteString("}")
 	return b.String()
 }

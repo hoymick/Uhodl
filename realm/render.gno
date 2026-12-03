@@ -51,6 +51,21 @@ func renderHome() string {
 	b.WriteString("| " + fmtGnot(totalShares) + " | " + strconv.Itoa(activeCount) + " | " + fmtGnot(PoolSize()) +
 		" | " + strconv.Itoa(keptCount) + " | " + strconv.Itoa(brokenCount) + " |\n\n")
 
+	b.WriteString("## Savings plans\n\n")
+	b.WriteString("Lock GNOT for a fixed term and earn a fixed return, paid from a reward pool that is funded in advance. ")
+	b.WriteString("Your return is reserved the moment you deposit, so it is already in the realm.\n\n")
+	b.WriteString("| Plan | Return | Example: 100 GNOT becomes | Start |\n|---|---|---|---|\n")
+	for _, d := range planDays {
+		r := planRates[d]
+		start := "closed"
+		if r > 0 && !plansPaused {
+			start = "[Start](" + self.NewLink("StartPlan").AddArgs("name", "", "days", strconv.Itoa(d)).URL() + ")"
+		}
+		b.WriteString("| " + strconv.Itoa(d) + " days | " + fmtBps(r) + " | " + fmtGnot(100*UgnotPerGnot+100*UgnotPerGnot*r/10_000) + " | " + start + " |\n")
+	}
+	b.WriteString("\nReward pool: **" + fmtGnot(rewardPool) + "** available, " + fmtGnot(rewardReserved) + " reserved for savers. ")
+	b.WriteString("[Fund the reward pool](" + self.NewLink("FundRewards").URL() + ")\n\n")
+
 	b.WriteString("## Start a goal\n\n")
 	b.WriteString("[**➕ Create a goal**](" + self.NewLink("CreateGoal").
 		AddArgs("name", "", "targetGnot", "", "lockDays", "").URL() + ")")
@@ -92,7 +107,10 @@ func renderGoal(g *Goal) string {
 	b.WriteString("# " + escape(g.Name) + "\n\n")
 	b.WriteString("Goal #" + strconv.FormatUint(g.ID, 10) + " by " + saverMD(g.Owner) + " · " + statusBadge(g) + "\n\n")
 
-	if g.Status == Active {
+	if g.Status == Active && g.Plan != 0 {
+		b.WriteString("## " + fmtGnot(g.Balance) + " saved · earns " + fmtGnot(g.Reward) + "\n\n")
+		b.WriteString(strconv.Itoa(g.Plan) + "-day plan at " + fmtBps(g.RateBps) + ". At the end you get **" + fmtGnot(g.Balance+g.Reward) + "** plus any pool bonus.\n\n")
+	} else if g.Status == Active {
 		b.WriteString("## " + fmtGnot(g.Balance) + " of " + fmtGnot(g.Target) + "\n\n")
 		b.WriteString("`" + bar(g, 20) + "` " + strconv.FormatInt(percent(g), 10) + "%\n\n")
 		if g.Balance >= g.Target {
@@ -122,17 +140,22 @@ func renderGoal(g *Goal) string {
 			b.WriteString("Anyone can save into this goal, so share the link with family and friends.\n\n")
 
 			b.WriteString("## Owner actions\n\n")
-			b.WriteString("[⏳ Extend the lock](" + self.NewLink("ExtendLock").AddArgs("id", id, "extraDays", "").URL() + ")\n\n")
+			if g.Plan == 0 {
+				b.WriteString("[⏳ Extend the lock](" + self.NewLink("ExtendLock").AddArgs("id", id, "extraDays", "").URL() + ")\n\n")
+			}
 			penalty := g.Balance * PenaltyBps / 10_000
 			b.WriteString("[💔 Break the lock early](" + self.NewLink("BreakEarly").AddArgs("id", id).URL() + "): ")
 			b.WriteString("you would get " + fmtGnot(g.Balance-penalty) + " back and lose " + fmtGnot(penalty))
 			if bonus := PendingBonus(g.ID); bonus > 0 {
 				b.WriteString(" plus your " + fmtGnot(bonus) + " pool bonus")
 			}
+			if g.Reward > 0 {
+				b.WriteString(", and give up the " + fmtGnot(g.Reward) + " plan return")
+			}
 			b.WriteString(".\n")
 		} else {
 			b.WriteString("## Collect\n\n")
-			b.WriteString("[🔓 **Withdraw " + fmtGnot(g.Balance+PendingBonus(g.ID)) + "**](" +
+			b.WriteString("[🔓 **Withdraw " + fmtGnot(g.Balance+PendingBonus(g.ID)+g.Reward) + "**](" +
 				self.NewLink("Withdraw").AddArgs("id", id).URL() + ") (only the owner can withdraw)\n")
 		}
 		return b.String()
@@ -145,7 +168,7 @@ func renderGoal(g *Goal) string {
 	b.WriteString("| 🏁 Closed | " + fmtDate(g.ClosedAt) + " |\n")
 	b.WriteString("| 🔥 Best streak | " + plural(g.BestStreak, "day") + " |\n")
 	if g.Status == Withdrawn {
-		b.WriteString("| ✅ Paid out | " + fmtGnot(g.PaidOut) + " saved + " + fmtGnot(g.Bonus) + " pool bonus |\n")
+		b.WriteString("| ✅ Paid out | " + fmtGnot(g.PaidOut) + " saved + " + fmtGnot(g.Reward) + " plan return + " + fmtGnot(g.Bonus) + " pool bonus |\n")
 	} else {
 		b.WriteString("| 💔 Paid out | " + fmtGnot(g.PaidOut) + " |\n")
 		b.WriteString("| 🤝 Given to the pool | " + fmtGnot(g.Penalty+g.Forfeit) + " |\n")
@@ -261,6 +284,19 @@ func fmtGnot(u int64) string {
 		s = "-" + s
 	}
 	return s + " GNOT"
+}
+
+// fmtBps formats basis points as a percentage, e.g. 250 -> "2.5%".
+func fmtBps(bps int64) string {
+	s := strconv.FormatInt(bps/100, 10)
+	if r := bps % 100; r != 0 {
+		f := strconv.FormatInt(r, 10)
+		if len(f) == 1 {
+			f = "0" + f
+		}
+		s += "." + strings.TrimRight(f, "0")
+	}
+	return s + "%"
 }
 
 func fmtDate(t time.Time) string { return t.UTC().Format("2 Jan 2006") }

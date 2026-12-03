@@ -86,6 +86,11 @@ type Goal struct {
 	Penalty  int64 // penalty paid when broken
 	Forfeit  int64 // bonus forfeited when broken
 
+	Plan          int   // 30, 60 or 90 for a savings plan; 0 for a free goal
+	RateBps       int64 // plan return for the whole term, in basis points
+	Reward        int64 // plan return reserved for this goal, in ugnot
+	RewardForfeit int64 // plan return given back when broken early
+
 	accrued    int64  // bonus settled so far, owed at withdrawal
 	rewardDebt uint64 // pool accounting, see pool.gno
 }
@@ -106,26 +111,33 @@ var (
 // CreateGoal opens a new savings goal for the caller and returns its id.
 // targetGnot is in whole GNOT; lockDays is how long the coins stay locked.
 // Any ugnot sent with the call is saved into the goal right away.
+// Free goals earn a share of penalties but no fixed return: see StartPlan.
 func CreateGoal(cur realm, name string, targetGnot int64, lockDays int) uint64 {
 	caller := userCaller(cur)
 	sent := sentUgnot()
+	if targetGnot <= 0 || targetGnot > MaxTargetGnot {
+		panic("target must be between 1 and " + strconv.FormatInt(MaxTargetGnot, 10) + " GNOT")
+	}
+	g := newGoal(caller, name, targetGnot, lockDays)
+	if sent > 0 {
+		addDeposit(g, caller, sent, g.CreatedAt)
+	}
+	return g.ID
+}
 
+func newGoal(owner address, name string, targetGnot int64, lockDays int) *Goal {
 	name = strings.TrimSpace(name)
 	if err := validateName(name); err != "" {
 		panic(err)
 	}
-	if targetGnot <= 0 || targetGnot > MaxTargetGnot {
-		panic("target must be between 1 and " + strconv.FormatInt(MaxTargetGnot, 10) + " GNOT")
-	}
 	if lockDays < MinLockDays || lockDays > MaxLockDays {
 		panic("lock must be between " + strconv.Itoa(MinLockDays) + " and " + strconv.Itoa(MaxLockDays) + " days")
 	}
-
 	now := time.Now()
 	nextID++
 	g := &Goal{
 		ID:        nextID,
-		Owner:     caller,
+		Owner:     owner,
 		Name:      name,
 		Target:    targetGnot * UgnotPerGnot,
 		CreatedAt: now,
@@ -135,14 +147,8 @@ func CreateGoal(cur realm, name string, targetGnot int64, lockDays int) uint64 {
 	}
 	goals.Set(goalKey(g.ID), g)
 	activeCount++
-
-	ids := ownerGoals(caller)
-	byOwner.Set(caller.String(), append(ids, g.ID))
-
-	if sent > 0 {
-		addDeposit(g, caller, sent, now)
-	}
-	return g.ID
+	byOwner.Set(owner.String(), append(ownerGoals(owner), g.ID))
+	return g
 }
 
 // Deposit saves the ugnot sent with the call into goal id. Anyone can top up
@@ -180,6 +186,7 @@ func Withdraw(cur realm, id uint64) {
 
 	bonus := settle(g)
 	takeFromReserve(bonus)
+	reward := settlePlanReward(g, true)
 	principal := g.Balance
 	removeShares(g.Balance)
 
@@ -193,7 +200,7 @@ func Withdraw(cur realm, id uint64) {
 	activeCount--
 	totalBonusPaid += bonus
 
-	pay(cur, g.Owner, principal+bonus)
+	pay(cur, g.Owner, principal+bonus+reward)
 }
 
 // BreakEarly lets the owner take their money out before the unlock date.
@@ -213,6 +220,7 @@ func BreakEarly(cur realm, id uint64) {
 
 	forfeit := settle(g)
 	takeFromReserve(forfeit)
+	settlePlanReward(g, false)
 	principal := g.Balance
 	penalty := principal * PenaltyBps / 10_000
 	removeShares(principal)
@@ -242,6 +250,9 @@ func ExtendLock(cur realm, id uint64, extraDays int) {
 	assertOwner(g, caller)
 	if g.Status != Active {
 		panic("this goal is closed")
+	}
+	if g.Plan != 0 {
+		panic("plans have a fixed term")
 	}
 	if extraDays < 1 || extraDays > MaxLockDays {
 		panic("extraDays must be between 1 and " + strconv.Itoa(MaxLockDays))
@@ -314,6 +325,7 @@ func addDeposit(g *Goal, from address, amount int64, now time.Time) {
 	if amount < MinDeposit {
 		panic("minimum deposit is 0.1 GNOT (100000ugnot)")
 	}
+	reserveReward(g, amount, now)
 	settle(g)
 	g.Balance += amount
 	addShares(amount)

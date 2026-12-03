@@ -389,7 +389,7 @@ func TestJSON(cur realm, t *testing.T) {
 // so this checks solvency on deltas: across a busy scenario with odd amounts,
 // coins received minus coins paid must cover the growth of what is owed.
 func TestZSolvency(cur realm, t *testing.T) {
-	owed0 := hodl.TotalLocked() + hodl.PoolSize()
+	owed0 := hodl.TotalLocked() + hodl.PoolSize() + hodl.RewardPool() + hodl.RewardReserved()
 	bal0 := balanceOf(realmAddr)
 
 	savers := []address{alice, bob, carol, eve}
@@ -420,7 +420,7 @@ func TestZSolvency(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(bob))
 	hodl.Withdraw(cross(cur), ids[1])
 
-	owed := hodl.TotalLocked() + hodl.PoolSize()
+	owed := hodl.TotalLocked() + hodl.PoolSize() + hodl.RewardPool() + hodl.RewardReserved()
 	bal := balanceOf(realmAddr)
 	uassert.True(t, bal-bal0 >= owed-owed0,
 		"realm must stay solvent: coin delta "+strconv.FormatInt(bal-bal0, 10)+", owed delta "+strconv.FormatInt(owed-owed0, 10))
