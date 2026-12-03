@@ -8,8 +8,9 @@ Uhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date,
 
 Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
-- **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3` on Onyx (`onyx-1`), deployed in tx `teFPu0GK3vuXPGu5pvC0rbm/XzEyDTCEgyWsmRSWpDE=` at block 1604740
-- **Live realm page (gnoweb):** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v3
+- **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4` on Onyx (`onyx-1`), deployed in tx `HC+5/P8K1e5G6IKxMDaZRVRFx0Gn965JguD7Sp4l7RM=` at block 1605202
+- **Gift Jar (example realm that pays into Uhodl):** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar`, tx `c5UmdG0L10VIoFmIb8+NS33Tg70ijjGo5Icjoq5lGQc=` at block 1605205
+- **Live realm pages (gnoweb):** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4 · https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar
 - **Web app:** https://uhodl.pages.dev (connect with the Adena wallet)
 - **Project page:** https://uhodl.pages.dev/project.html
 - **Demo video:** *link*
