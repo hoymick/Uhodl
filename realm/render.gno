@@ -32,6 +32,8 @@ func Render(path string) string {
 		return renderGoal(g)
 	case len(parts) == 2 && parts[0] == "saver":
 		return renderSaver(address(parts[1]))
+	case parts[0] == "json":
+		return renderJSON(parts)
 	}
 	return "# Not found\n\n[← Back home](" + homeLink() + ")"
 }

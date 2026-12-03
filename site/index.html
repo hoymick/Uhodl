@@ -3,201 +3,585 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Uhodl</title>
+<title>Uhodl · Save it. Lock it. Hodl it.</title>
+<meta name="description" content="Uhodl is a savings vault on Gno.land. Set a goal, lock your GNOT until a date, and save whenever you like.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, exact, a builder's spec sheet for a savings vault
-   IDEA: a scientific plate of a lock: one large figure with leader-line callouts
-   PICTURE: a goal card drawn as a padlock whose shackle is the countdown, progress filling the body
-   COLOUR and TYPE: white ground, ink, carmine for the lock, prussian for money; Literata
-   LAYOUT: plate at top, narrow notes beside; then sections with a sticky row of links, source last */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ae);--line:light-dark(#e3e5ea,#262b35);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb4f0);--soft:light-dark(#f5f6f8,#161a21);--code:light-dark(#f7f8fa,#13171d)}
+/* VOICE: a friendly savings app: clear numbers, plain words, calm confidence
+   IDEA: a coin jar with a padlock; every goal is a jar filling up
+   PICTURE: an illustrated jar in the hero whose coin level is the live total locked; a ring per goal
+   COLOUR and TYPE: white ground, deep green ink, growing green for money, coin gold accent, red only for breaking; Manrope
+   LAYOUT: sticky top bar with wallet; hero + stats; start-a-goal beside your goals; community feed; goal page with ring and actions */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b120f);--card:light-dark(#ffffff,#111a16);--soft:light-dark(#f2f7f4,#15211b);
+--ink:light-dark(#0f1d17,#e9f1ec);--mute:light-dark(#5b6b63,#9fb0a7);--line:light-dark(#e1e9e4,#22312a);
+--green:light-dark(#0e8f50,#3ccf86);--green2:light-dark(#d9f2e4,#183a29);--gold:#f2b400;--red:light-dark(#d93b3f,#ff6b6e);--red2:light-dark(#fde8e8,#3a1a1b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:600;text-wrap:balance}
-h2{font-size:32px;line-height:1.1;margin:0 0 16px;font-weight:600;text-wrap:balance}
-h3{font-size:17px;margin:0 0 4px;font-weight:600}
-p{margin:0 0 14px;max-width:68ch}
-a{color:var(--blue)}
-.lead{font-size:20px;color:var(--mute);max-width:44ch}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
-.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 0;font-size:15px;color:var(--mute)}
-.meta b{color:var(--ink);font-weight:600}
-nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);white-space:nowrap}
-nav.scroll a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px}
-nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--soft)}
-@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:8px}
-.step{border-top:3px solid var(--blue);padding-top:12px}
-.step:nth-child(4){border-color:var(--red)}
-.step p{font-size:16px;color:var(--mute);margin:0}
-.n{font-size:32px;font-weight:600;color:var(--blue);line-height:1}
-.step:nth-child(4) .n{color:var(--red)}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;font-size:14px;color:var(--mute)}
-td code,p code,li code{font:14px/1.4 'JetBrains Mono',monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
-ul{padding-left:20px;max-width:72ch}li{margin-bottom:8px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
-.formula{font:15px/1.7 'JetBrains Mono',monospace;background:var(--code);border-left:3px solid var(--blue);padding:14px 16px;border-radius:6px;overflow-x:auto;white-space:pre}
-.file{border:1px solid var(--line);border-radius:10px;margin:0 0 22px;overflow:hidden}
-.fh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
-.fh span{font:500 14px 'JetBrains Mono',monospace}
-.fh small{color:var(--mute);font-size:13px;margin-left:8px;font-family:Literata,serif}
-button{font:500 14px Literata,serif;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--blue)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-pre{margin:0;padding:16px;overflow:auto;max-height:520px;font:13.5px/1.55 'JetBrains Mono',monospace;background:var(--code);tab-size:4}
-.tag{display:inline-block;font-size:13px;color:var(--red);font-weight:600}
-.note{font-size:14px;color:var(--mute)}
-html{scroll-padding-top:72px}code{overflow-wrap:anywhere}
-@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:no-preference){.fillbar{transition:width 1.2s ease}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--green)}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 12px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(28px,4vw,56px) 0}
+.mute{color:var(--mute)}.small{font-size:14px}
+.nowrap{white-space:nowrap}
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;color:var(--ink);text-decoration:none}
+.logo svg{width:30px;height:30px}
+nav.links{display:flex;gap:4px;margin-left:8px}
+nav.links a{padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.links a:hover,nav.links a.on{background:var(--soft)}
+.spacer{flex:1}
+.net{font-size:12.5px;font-weight:700;color:var(--green);background:var(--green2);padding:4px 10px;border-radius:99px}
+/* buttons and inputs */
+button,.btn{font:700 15.5px Manrope,sans-serif;min-height:46px;padding:0 20px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .08s,background .15s}
+button:active{transform:scale(.98)}
+.primary{background:var(--green);color:#fff}.primary:hover{filter:brightness(1.07)}
+.ghost{background:var(--soft);color:var(--ink)}.ghost:hover{background:var(--green2)}
+.danger{background:var(--red2);color:var(--red)}.danger:hover{filter:brightness(.97)}
+.danger-solid{background:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;font-size:14.5px;background:var(--soft);color:var(--ink);border:1px solid transparent}
+.chip.on{background:var(--green2);border-color:var(--green);color:var(--green)}
+label{display:block;font-weight:700;font-size:14.5px;margin:0 0 6px}
+input[type=text],input[type=number]{width:100%;font:500 16px Manrope,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+input:focus{border-color:var(--green)}
+.field{margin-bottom:16px}
+.hint{font-size:13.5px;color:var(--mute);margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acct{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:6px 6px 6px 12px;font-weight:700;font-size:14.5px}
+.acct .bal{color:var(--green)}
+.acct button{min-height:34px;padding:0 12px;font-size:13.5px;border-radius:9px;background:var(--card);color:var(--ink)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lead{font-size:19px;color:var(--mute);max-width:40ch;margin:14px 0 22px}
+.jar{position:relative;aspect-ratio:1/1;max-height:420px;width:100%}
+.jar svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(20px,3vw,36px)}
+.stat{background:var(--soft);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.01em}
+.stat span{font-size:14px;color:var(--mute);font-weight:600}
+/* cards */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.5vw,26px)}
+.card h2{margin-bottom:6px}
+.goals{display:grid;gap:12px}
+.goal{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border-radius:16px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:var(--card);transition:border-color .15s}
+.goal:hover{border-color:var(--green)}
+.goal .nm{font-weight:800;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal .sub{font-size:14px;color:var(--mute)}
+.goal .amt{text-align:right;font-weight:800;white-space:nowrap}
+.goal .amt small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.locked{background:var(--green2);color:var(--green)}
+.pill.unlocked{background:light-dark(#fff3cc,#3a2f0a);color:light-dark(#8a6300,#ffd75e)}
+.pill.kept{background:var(--soft);color:var(--ink)}
+.pill.broken{background:var(--red2);color:var(--red)}
+.empty{text-align:center;padding:28px 12px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{padding:18px;border-radius:16px;background:var(--soft)}
+.step .n{width:34px;height:34px;border-radius:99px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.step.br .n{background:var(--red)}
+.step p{color:var(--mute);font-size:15px;margin:6px 0 0}
+/* goal page */
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;margin-bottom:16px}
+.gtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.ringbox{display:grid;place-items:center;position:relative;max-width:300px;margin:6px auto 4px}
+.ringbox svg{width:100%;height:auto;display:block}
+.ringtxt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringtxt b{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.02em}
+.ringtxt span{color:var(--mute);font-weight:600}
+.count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.count div{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.count b{display:block;font-size:26px;font-weight:800}
+.count span{font-size:13px;color:var(--mute);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.facts div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.facts span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.facts b{font-size:17px}
+.act{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.act:first-child{margin-top:0;padding-top:0;border-top:0}
+.big{width:100%;min-height:54px;font-size:17px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.warn{background:var(--red2);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.banner{background:light-dark(#fff3cc,#3a2f0a);color:light-dark(#5c4300,#ffd75e);border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;margin-top:16px}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(5,12,9,.55);display:none;place-items:center;z-index:50;padding:16px}
+.modal.open{display:grid}
+.modal .box{background:var(--card);border-radius:22px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{font-size:21px;margin-bottom:10px}
+.sum{display:grid;gap:8px;margin:14px 0}
+.sum div{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}
+.sum b{white-space:nowrap}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin:10px 0 16px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:grid;gap:8px;width:min(440px,calc(100% - 32px))}
+.t{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
+.t.err{background:var(--red);color:#fff}.t.ok{background:var(--green);color:#fff}
+.spin{width:16px;height:16px;border-radius:99px;border:2.5px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:14.5px}
+footer .row{justify-content:space-between}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}#coins{transition:none!important}}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.gtop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.jar{max-height:260px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav.links{display:none}.net{display:none}}
+@media(max-width:420px){.steps{grid-template-columns:minmax(0,1fr)}.goal{grid-template-columns:52px minmax(0,1fr)}.goal .amt{grid-column:2;text-align:left}.acct .addr{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<header class="top"><div class="wrap bar">
+ <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 13V10a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="5" y="13" width="22" height="16" rx="5" fill="#0e8f50"/><circle cx="16" cy="20" r="2.6" fill="#f2b400"/><rect x="15" y="21" width="2" height="4" rx="1" fill="#f2b400"/></svg>Uhodl</a>
+ <nav class="links"><a href="#" data-nav="home">Home</a><a href="#mine" data-nav="mine">My goals</a><a href="#how" data-nav="how">How it works</a></nav>
+ <span class="spacer"></span>
+ <span class="net">Onyx testnet</span>
+ <div id="wallet"></div>
+</div></header>
 
-<header class="band">
- <div class="wrap hero">
-  <div>
-   <span class="tag">Gnome Tavern hackathon entry · Gno.land</span>
-   <h1>Uhodl</h1>
-   <p class="lead">Lock your GNOT in a realm. Hodl till it's time.</p>
-   <p>A personal savings vault on Gno.land. Set a goal, lock it until a date, and save into it whenever you like. The realm holds the coins, and nobody can take them out early, not even you, unless you break the lock and give 10% to the savers who kept theirs.</p>
-   <div class="meta"><span><b>17</b> tests passing</span><span>Gno <b>v1.8.1</b></span><span><b>Live</b> on Onyx testnet</span><span>License <b>MIT</b></span></div>
-   <p style="margin-top:20px"><a href="https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1"><b>Open the live app on Onyx →</b></a> · <a href="https://github.com/hoymick/Uhodl">GitHub</a></p>
-  </div>
-  <div class="fig" aria-label="A goal drawn as a padlock: 19.5 of 50 GNOT saved, unlocks in 89 days"><svg id="plate"></svg></div>
- </div>
-</header>
+<main id="app"><div class="wrap band"><p class="mute">Loading Uhodl…</p></div></main>
 
-<nav class="scroll" aria-label="Sections">
- <a href="#how">How it works</a><a href="#functions">Functions</a><a href="#pool">Community pool</a><a href="#security">Security</a><a href="#deploy">Deploy</a><a href="#limits">Limitations</a><a href="#source">Source code</a>
-</nav>
+<footer><div class="wrap row">
+ <span>Uhodl runs on the Gno.land Onyx testnet. Test GNOT has no value.</span>
+ <span class="row"><a href="https://github.com/hoymick/Uhodl">GitHub</a> · <a id="gnoweb" href="#">View on gnoweb</a> · <a href="/project.html">About the project</a> · <a href="https://faucet.gno.land">Get test GNOT</a></span>
+</div></footer>
 
-<section class="band" id="how"><div class="wrap">
- <h2>How it works</h2>
- <div class="steps">
-  <div class="step"><div class="n">1</div><h3>Create a goal</h3><p>"New laptop: 50 GNOT, locked 90 days." Attach GNOT to start saving straight away.</p></div>
-  <div class="step"><div class="n">2</div><h3>Save any time</h3><p>Save on consecutive days to grow your streak. Friends and family can gift into your goal.</p></div>
-  <div class="step"><div class="n">3</div><h3>Withdraw when it unlocks</h3><p>Collect everything you saved, plus your share of the community pool.</p></div>
-  <div class="step"><div class="n">4</div><h3>Or break the lock</h3><p>Get 90% back. The 10% penalty and any bonus you earned go to the savers still holding.</p></div>
- </div>
- <p style="margin-top:22px">Every page is drawn by the realm itself in gnoweb, with no frontend and no server: the home page with totals and the latest goals, a page for each goal with one-click Save, Withdraw and Break buttons, and a page for each saver.</p>
-</div></section>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="toast" aria-live="polite"></div>
 
-<section class="band" id="functions" style="background:var(--soft)"><div class="wrap">
- <h2>Functions</h2>
- <table class="stack"><thead><tr><th>Function</th><th>Who</th><th>What it does</th></tr></thead><tbody>
-  <tr><td><code>CreateGoal(name, targetGnot, lockDays)</code></td><td>Anyone</td><td>Opens a goal. Attached ugnot is saved immediately.</td></tr>
-  <tr><td><code>Deposit(id)</code></td><td>Anyone</td><td>Saves the attached ugnot. From someone other than the owner it counts as a gift.</td></tr>
-  <tr><td><code>Withdraw(id)</code></td><td>Owner</td><td>After the unlock date: pays the balance plus the pool bonus.</td></tr>
-  <tr><td><code>BreakEarly(id)</code></td><td>Owner</td><td>Before the unlock date: pays 90%. The penalty and any earned bonus go to the pool.</td></tr>
-  <tr><td><code>ExtendLock(id, extraDays)</code></td><td>Owner</td><td>Moves the unlock date later, never earlier.</td></tr>
-  <tr><td><code>GetGoal</code>, <code>GoalBalance</code>, <code>PendingBonus</code>, <code>TotalLocked</code>, <code>PoolSize</code></td><td>Anyone</td><td>Read-only views that other realms can use.</td></tr>
- </tbody></table>
- <p class="note" style="margin-top:12px">Limits: minimum deposit 0.1 GNOT, locks from 1 to 3,650 days, names up to 48 characters.</p>
-</div></section>
-
-<section class="band" id="pool"><div class="wrap two">
- <div>
-  <h2>How the community pool is shared</h2>
-  <p>Penalties are shared among active savers in proportion to their locked balance at the moment the penalty arrives. A reward-per-share accumulator makes each penalty cost the same gas whether there are 2 savers or 20,000.</p>
-  <ul><li>Someone who joins after a penalty gets nothing from it.</li><li>A saver who breaks is removed before their penalty is shared, so they get none of it back.</li><li>If nobody else is saving, the penalty waits in the pool for the next one.</li></ul>
- </div>
- <div><div class="formula">acc      += penalty × 10⁹ / totalLocked
-bonus(g)  = g.balance × acc / 10⁹ − g.debt</div>
- <p class="note" style="margin-top:12px">All division rounds down, remainders stay in the pool, and every bonus is capped by the coins actually assigned, so rounding can never make the realm owe more than it holds.</p></div>
-</div></section>
-
-<section class="band" id="security" style="background:var(--soft)"><div class="wrap">
- <h2>Security</h2>
- <ul>
-  <li><b>Direct wallet calls only.</b> Every write checks <code>cur.Previous().IsUserCall()</code>, so a contract in the middle can't claim coins it never forwarded. This follows <code>r/sys/namereg</code>.</li>
-  <li><b>The owner comes from the chain</b>, never from an argument.</li>
-  <li><b>Only ugnot is accepted.</b> Other denoms would be stuck forever, so they are refused.</li>
-  <li><b>128-bit math</b> for the accumulator, with an overflow guard that keeps a penalty in the pool rather than failing.</li>
-  <li><b>State changes before payment</b>, and a goal can't be withdrawn or broken twice.</li>
-  <li><b>Goal names are escaped</b> before rendering, so a name can't inject links or HTML.</li>
- </ul>
- <p>The 17 tests cover owner-only actions, gifts, streaks, proportional sharing, forfeited bonuses, early and double withdrawal, lock extension, input validation, foreign denoms, realm callers, rendering and a solvency check over a busy scenario with odd amounts.</p>
-</div></section>
-
-<section class="band" id="deploy"><div class="wrap two">
- <div>
-  <h2>Deploy your own</h2>
-  <p>You need <a href="https://docs.gno.land/users/interact-with-gnokey">gnokey</a> and a key funded from the <a href="https://faucet.gno.land">faucet</a> (choose Onyx). The script deploys under <code>gno.land/r/&lt;your-address&gt;/uhodl/v1</code>, leaves out the test files and caps the storage deposit at 5 GNOT.</p>
-  <p>Run the tests with <code>cd realm &amp;&amp; gno test -v .</code></p>
- </div>
- <div class="file"><div class="fh"><span>terminal</span><button data-copy="cmds">Copy</button></div><pre id="cmds">DRY_RUN=1 ./deploy.sh &lt;your-g1-address&gt; &lt;key-name&gt;   # simulate
-./deploy.sh &lt;your-g1-address&gt; &lt;key-name&gt;             # deploy v1</pre></div>
-</div></section>
-
-<section class="band" id="limits" style="background:var(--soft)"><div class="wrap">
- <h2>Honest limitations</h2>
- <ul>
-  <li>Testnet only for now: Onyx GNOT has no value. Uhodl is built to move to mainnet.</li>
-  <li>Goals are public. Anyone can see a goal's name and balance.</li>
-  <li>Sharing is proportional to the amount locked, so bigger savers earn more. A later version could also weight by lock length.</li>
-  <li>Goals keep earning after their unlock date until withdrawn.</li>
-  <li>Only direct wallet calls are accepted, so other realms can read Uhodl but can't yet pay into it.</li>
- </ul>
- <p><b>Next:</b> standing orders (automatic payments), spending envelopes, payments into goals from other realms, and group goals.</p>
-</div></section>
-
-<section class="band" id="source"><div class="wrap">
- <h2>Source code</h2>
- <p>Every file of the project. Copy each into the same folder layout to build or deploy.</p>
- <div id="files"></div>
-</div></section>
-
-<script id="src" type="application/json">[{"path": "README.md", "note": "project overview", "text": "# \ud83d\udd12 Uhodl\n\n**Lock your GNOT in a realm. Hodl till it's time.**\n\nUhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date, and save into it whenever you like. The realm holds the coins, and nobody can take them out early, not even you. If you really can't wait, you can break the lock, but 10% of your savings goes to the people who kept theirs.\n\nBuilt for the Gnome Tavern hackathon (DoraHacks \u00b7 Gno.land).\n\n- **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1` on Onyx (`onyx-1`), deployed in tx `sjiI0n7Xy05YY59rEfUByprGHfep1vDBuu9FThKeUqE=` at block 1603469\n- **Live app:** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1\n- **Project page:** https://uhodl.pages.dev\n- **Demo video:** *link*\n\n---\n\n## The problem\n\nSaving is hard because the money is always one tap away. Savings apps help by locking funds, but you have to trust a company to hold your money, follow its own rules and stay in business.\n\nUhodl puts the rules in a contract. The lock is enforced by the chain, the penalty is enforced by the chain, and anyone can read exactly what the code does.\n\n## How it works\n\n1. **Create a goal**, for example *\"New laptop: 50 GNOT, locked 90 days\"*. You can attach GNOT to start saving straight away.\n2. **Save** into it whenever you like. Saving on consecutive days grows your \ud83d\udd25 streak. Friends and family can **gift** into your goal too.\n3. **When the lock ends, withdraw** everything you saved plus your share of the **community pool**.\n4. **Can't wait? Break the lock early.** You get 90% back. The other 10%, plus any pool bonus you had earned, is shared among the savers who are still holding.\n\nYou can also **extend** a lock. A lock can get longer but never shorter.\n\n## Try it in 5 minutes\n\n1. Get test GNOT from the faucet: <https://faucet.gno.land> (choose **Onyx**). Use the [Adena](https://adena.app) wallet set to Onyx.\n2. Open the realm page and click **\u2795 Create a goal**. Enter a name, a target in GNOT and a lock in days (try `1`), then sign with Adena.\n3. Open your goal and click **\ud83d\udcb0 Save 1 GNOT**.\n4. Try **\ud83d\udc94 Break the lock early** on a second goal and watch the community pool grow.\n5. Come back after the unlock date and click **\ud83d\udd13 Withdraw**.\n\n### With gnokey\n\n```sh\nREALM=gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1\nNET=\"-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443\"\n\n# Create a goal: \"Laptop\", 50 GNOT target, locked 30 days, saving 2 GNOT now\ngnokey maketx call -pkgpath $REALM -func CreateGoal \\\n  -args \"Laptop\" -args 50 -args 30 -send 2000000ugnot \\\n  -gas-fee 10000ugnot -gas-wanted 10000000 $NET mykey\n\n# Save 1 GNOT into goal 1\ngnokey maketx call -pkgpath $REALM -func Deposit -args 1 -send 1000000ugnot \\\n  -gas-fee 10000ugnot -gas-wanted 10000000 $NET mykey\n\n# Withdraw after the unlock date (or BreakEarly before it)\ngnokey maketx call -pkgpath $REALM -func Withdraw -args 1 \\\n  -gas-fee 10000ugnot -gas-wanted 10000000 $NET mykey\n```\n\n## Pages\n\nEvery page is rendered by the realm itself in gnoweb, with no frontend and no server.\n\n| Path | What it shows |\n|---|---|\n| `/` | Total locked, active goals, community pool, locks kept and broken, latest goals |\n| `:goal/<id>` | Progress bar, unlock countdown, streak, gifts, pool bonus earned, and buttons to save, extend, withdraw or break |\n| `:saver/<address>` | All goals of one saver |\n\n## Functions\n\n| Function | Who | What it does |\n|---|---|---|\n| `CreateGoal(name, targetGnot, lockDays)` | anyone | Opens a goal. Attached ugnot is saved immediately. |\n| `Deposit(id)` | anyone | Saves the attached ugnot into a goal. A deposit by someone other than the owner counts as a gift. |\n| `Withdraw(id)` | owner | After the unlock date: pays the balance plus the pool bonus. |\n| `BreakEarly(id)` | owner | Before the unlock date: pays 90%. The penalty and any earned bonus go to the pool. |\n| `ExtendLock(id, extraDays)` | owner | Moves the unlock date later. |\n| `GetGoal(id)`, `GoalBalance(id)`, `PendingBonus(id)`, `TotalLocked()`, `PoolSize()` | anyone | Read-only views, usable by other realms. |\n\nLimits: minimum deposit 0.1 GNOT; locks from 1 to 3,650 days; names up to 48 characters.\n\n## How the community pool is shared\n\nPenalties are shared among active savers **in proportion to their locked balance at the moment the penalty arrives**. The realm uses a reward-per-share accumulator, so a penalty costs the same gas whether there are 2 savers or 20,000:\n\n```\nacc       += penalty \u00d7 10\u2079 / totalLocked        (at every penalty)\nbonus(g)   = g.balance \u00d7 acc / 10\u2079 \u2212 g.debt      (computed when needed)\n```\n\n- Someone who joins after a penalty gets nothing from it.\n- Someone who breaks their lock is removed before their penalty is shared, so they get none of it back.\n- If nobody else is saving, the penalty waits in the pool and is shared with the next penalty.\n\n## Security\n\n- **Direct wallet calls only.** Every write checks `cur.Previous().IsUserCall()`. A realm or a `maketx run` script in the middle could attach coins to the transaction without forwarding them, so `OriginSend` would describe coins Uhodl never received. This follows the pattern used by `r/sys/namereg`.\n- **The owner is taken from the chain** (`cur.Previous().Address()`), never from an argument.\n- **Only ugnot is accepted.** Other denoms would be stuck in the realm, so they are refused.\n- **The realm can't become insolvent through rounding.** All division rounds down, remainders stay in the pool, and every bonus is capped by the coins actually assigned (`bonusReserve`). A test runs a busy scenario with odd amounts and checks coins in minus coins out against what is owed.\n- **128-bit math** (`math/bits`) for the accumulator, with an overflow guard that keeps a penalty in the pool rather than failing.\n- **State changes before payment.** Status and balances are updated before coins are sent, and a goal can't be withdrawn or broken twice.\n- **Goal names are escaped** before rendering, so a name can't inject links or HTML into the page.\n\n## Tests\n\n17 tests, all passing on Gno v1.8.1:\n\n```sh\ncd realm\ngno test -v .\n```\n\nThey cover the happy path, owner-only actions, gifts, streaks, penalty sharing in proportion to balance, forfeited bonuses, no early withdrawal and no double withdrawal, lock extension, input validation, rejection of foreign denoms and of realm callers, rendering and escaping, and solvency.\n\n## Deploy your own\n\nYou need [`gnokey`](https://docs.gno.land/users/interact-with-gnokey) and a key funded from the faucet.\n\n```sh\nDRY_RUN=1 ./deploy.sh <your-g1-address> <key-name>   # simulate first\n./deploy.sh <your-g1-address> <key-name>             # deploy as .../uhodl/v1\n```\n\nThe script deploys under `gno.land/r/<your-address>/uhodl/v1`. It leaves out the test files to save storage deposit, and caps the deposit at 5 GNOT. Realms can't be changed once deployed, so to ship a fix, deploy a new version (`v2`).\n\n## Honest limitations\n\n- **Testnet only for now.** Onyx GNOT has no value. Uhodl is built to move to mainnet.\n- **Goals and the page are public.** Anyone can see a goal's name and balance, so don't put private details in a goal name.\n- **The pool rewards bigger savers more.** Sharing is proportional to the amount locked. A future version could also weight by how long you lock.\n- **Saved goals keep earning after their unlock date** until they are withdrawn.\n- **Only direct wallet calls are accepted**, so other realms can read Uhodl but can't yet pay into it on someone's behalf.\n\n## Roadmap\n\n- **Standing orders:** prefunded automatic payments (\"2 GNOT to my brother every Friday\"), triggered by anyone for a small tip.\n- **Spending envelopes:** Food, Transport and Data with weekly limits.\n- **Pay into a goal from another realm**, for example a bounty paid straight into the winner's laptop fund.\n- **Group goals:** a family saving together toward rent.\n\n## License\n\nMIT\n\n## Project page\n\n`site/index.html` is a static project page (overview and full source), deployable to Cloudflare Pages with no build step: set the build output directory to `site`.\n"}, {"path": "realm/uhodl.gno", "note": "goals, deposits, withdraw, break", "text": "// Package uhodl is a personal savings vault on Gno.land.\n//\n// A saver creates a goal (\"Laptop: 50 GNOT\"), picks a lock period, and saves\n// GNOT into it whenever they like. The realm holds the coins and enforces the\n// lock: nobody, including the owner, can take the money out before the unlock\n// date, except by breaking the lock and paying a penalty.\n//\n// Every penalty goes into a community pool that is shared, in proportion to\n// their savings, by everyone who is still holding a lock. Savers who keep\n// their promise collect their share when they withdraw.\npackage uhodl\n\nimport (\n\t\"chain\"\n\t\"chain/banker\"\n\t\"chain/runtime/unsafe\"\n\t\"strconv\"\n\t\"strings\"\n\t\"time\"\n\n\t\"gno.land/p/nt/avl/v0\"\n)\n\nconst (\n\tdenom = \"ugnot\"\n\n\t// UgnotPerGnot is the number of ugnot in one GNOT.\n\tUgnotPerGnot int64 = 1_000_000\n\t// MinDeposit is the smallest amount accepted in one deposit (0.1 GNOT).\n\tMinDeposit int64 = 100_000\n\t// MinLockDays and MaxLockDays bound the lock period of a goal.\n\tMinLockDays = 1\n\tMaxLockDays = 3650\n\t// MaxTargetGnot bounds a goal's target (also prevents overflow).\n\tMaxTargetGnot int64 = 1_000_000_000\n\t// PenaltyBps is the early-break penalty in basis points (1000 = 10%).\n\tPenaltyBps int64 = 1000\n\t// MaxNameLen is the maximum length of a goal name, in bytes.\n\tMaxNameLen = 48\n\n\tday = 24 * time.Hour\n)\n\n// Status is the lifecycle state of a goal.\ntype Status int\n\nconst (\n\tActive    Status = iota // saving, coins locked\n\tWithdrawn               // lock kept, paid out with bonus\n\tBroken                  // lock broken early, penalty paid\n)\n\nfunc (s Status) String() string {\n\tswitch s {\n\tcase Active:\n\t\treturn \"active\"\n\tcase Withdrawn:\n\t\treturn \"kept\"\n\tcase Broken:\n\t\treturn \"broken\"\n\t}\n\treturn \"unknown\"\n}\n\n// Goal is one savings goal.\ntype Goal struct {\n\tID        uint64\n\tOwner     address\n\tName      string\n\tTarget    int64 // ugnot\n\tBalance   int64 // ugnot currently locked\n\tCreatedAt time.Time\n\tUnlockAt  time.Time\n\n\tDeposits   int // number of deposits by the owner\n\tGifts      int // number of deposits by other people\n\tGiftTotal  int64\n\tStreak     int // consecutive days with a deposit by the owner\n\tBestStreak int\n\tlastDay    int64 // unix day of the owner's last deposit\n\n\tStatus   Status\n\tClosedAt time.Time\n\tPaidOut  int64 // principal returned at close\n\tBonus    int64 // pool bonus paid at close\n\tPenalty  int64 // penalty paid when broken\n\tForfeit  int64 // bonus forfeited when broken\n\n\taccrued    int64  // bonus settled so far, owed at withdrawal\n\trewardDebt uint64 // pool accounting, see pool.gno\n}\n\nvar (\n\tgoals   = avl.NewTree() // goalKey(id) -> *Goal\n\tbyOwner = avl.NewTree() // owner -> []uint64\n\tnextID  uint64\n\n\t// statistics\n\tactiveCount    int   // goals still active\n\ttotalSaved     int64 // all deposits ever\n\tkeptCount      int\n\tbrokenCount    int\n\ttotalBonusPaid int64\n)\n\n// CreateGoal opens a new savings goal for the caller and returns its id.\n// targetGnot is in whole GNOT; lockDays is how long the coins stay locked.\n// Any ugnot sent with the call is saved into the goal right away.\nfunc CreateGoal(cur realm, name string, targetGnot int64, lockDays int) uint64 {\n\tcaller := userCaller(cur)\n\tsent := sentUgnot()\n\n\tname = strings.TrimSpace(name)\n\tif err := validateName(name); err != \"\" {\n\t\tpanic(err)\n\t}\n\tif targetGnot <= 0 || targetGnot > MaxTargetGnot {\n\t\tpanic(\"target must be between 1 and \" + strconv.FormatInt(MaxTargetGnot, 10) + \" GNOT\")\n\t}\n\tif lockDays < MinLockDays || lockDays > MaxLockDays {\n\t\tpanic(\"lock must be between \" + strconv.Itoa(MinLockDays) + \" and \" + strconv.Itoa(MaxLockDays) + \" days\")\n\t}\n\n\tnow := time.Now()\n\tnextID++\n\tg := &Goal{\n\t\tID:        nextID,\n\t\tOwner:     caller,\n\t\tName:      name,\n\t\tTarget:    targetGnot * UgnotPerGnot,\n\t\tCreatedAt: now,\n\t\tUnlockAt:  now.Add(time.Duration(lockDays) * day),\n\t\tlastDay:   -2,\n\t\tStatus:    Active,\n\t}\n\tgoals.Set(goalKey(g.ID), g)\n\tactiveCount++\n\n\tids := ownerGoals(caller)\n\tbyOwner.Set(caller.String(), append(ids, g.ID))\n\n\tif sent > 0 {\n\t\taddDeposit(g, caller, sent, now)\n\t}\n\treturn g.ID\n}\n\n// Deposit saves the ugnot sent with the call into goal id. Anyone can top up\n// any active goal (a gift); only the owner's deposits count for the streak.\nfunc Deposit(cur realm, id uint64) {\n\tcaller := userCaller(cur)\n\tsent := sentUgnot()\n\tif sent == 0 {\n\t\tpanic(\"send some GNOT with this call to save it\")\n\t}\n\tg := mustGetGoal(id)\n\tif g.Status != Active {\n\t\tpanic(\"this goal is closed\")\n\t}\n\tnow := time.Now()\n\tif !now.Before(g.UnlockAt) {\n\t\tpanic(\"this goal is already unlocked: withdraw it or start a new goal\")\n\t}\n\taddDeposit(g, caller, sent, now)\n}\n\n// Withdraw pays out a goal whose lock has ended: the full balance plus the\n// owner's share of the community pool. Only the owner can withdraw.\nfunc Withdraw(cur realm, id uint64) {\n\tcaller := userCaller(cur)\n\tg := mustGetGoal(id)\n\tassertOwner(g, caller)\n\tif g.Status != Active {\n\t\tpanic(\"this goal is closed\")\n\t}\n\tnow := time.Now()\n\tif now.Before(g.UnlockAt) {\n\t\tpanic(\"still locked until \" + fmtDate(g.UnlockAt) + \": use BreakEarly to exit now with a 10% penalty\")\n\t}\n\n\tbonus := settle(g)\n\ttakeFromReserve(bonus)\n\tprincipal := g.Balance\n\tremoveShares(g.Balance)\n\n\tg.Balance = 0\n\tg.accrued = 0\n\tg.Status = Withdrawn\n\tg.ClosedAt = now\n\tg.PaidOut = principal\n\tg.Bonus = bonus\n\tkeptCount++\n\tactiveCount--\n\ttotalBonusPaid += bonus\n\n\tpay(cur, g.Owner, principal+bonus)\n}\n\n// BreakEarly lets the owner take their money out before the unlock date.\n// A 10% penalty is kept, and any pool bonus earned so far is forfeited; both\n// are shared among the savers who are still holding their locks.\nfunc BreakEarly(cur realm, id uint64) {\n\tcaller := userCaller(cur)\n\tg := mustGetGoal(id)\n\tassertOwner(g, caller)\n\tif g.Status != Active {\n\t\tpanic(\"this goal is closed\")\n\t}\n\tnow := time.Now()\n\tif !now.Before(g.UnlockAt) {\n\t\tpanic(\"the lock has ended: use Withdraw to collect everything with no penalty\")\n\t}\n\n\tforfeit := settle(g)\n\ttakeFromReserve(forfeit)\n\tprincipal := g.Balance\n\tpenalty := principal * PenaltyBps / 10_000\n\tremoveShares(principal)\n\ttotalPenalties += penalty\n\n\tg.Balance = 0\n\tg.accrued = 0\n\tg.Status = Broken\n\tg.ClosedAt = now\n\tg.PaidOut = principal - penalty\n\tg.Penalty = penalty\n\tg.Forfeit = forfeit\n\tbrokenCount++\n\tactiveCount--\n\n\t// Shares are removed first, so the breaker gets nothing back from the pool.\n\tdistribute(penalty + forfeit)\n\n\tpay(cur, g.Owner, principal-penalty)\n}\n\n// ExtendLock pushes the unlock date of an active goal further out. A lock can\n// only ever get longer, never shorter.\nfunc ExtendLock(cur realm, id uint64, extraDays int) {\n\tcaller := userCaller(cur)\n\tg := mustGetGoal(id)\n\tassertOwner(g, caller)\n\tif g.Status != Active {\n\t\tpanic(\"this goal is closed\")\n\t}\n\tif extraDays < 1 || extraDays > MaxLockDays {\n\t\tpanic(\"extraDays must be between 1 and \" + strconv.Itoa(MaxLockDays))\n\t}\n\tnewUnlock := g.UnlockAt.Add(time.Duration(extraDays) * day)\n\tif newUnlock.Sub(time.Now()) > time.Duration(MaxLockDays)*day {\n\t\tpanic(\"a lock cannot end more than \" + strconv.Itoa(MaxLockDays) + \" days from now\")\n\t}\n\tg.UnlockAt = newUnlock\n}\n\n// --- read-only helpers, usable by other realms ---\n\n// GetGoal returns a copy of goal id.\nfunc GetGoal(id uint64) Goal {\n\treturn *mustGetGoal(id)\n}\n\n// TotalLocked returns the ugnot locked in all active goals.\nfunc TotalLocked() int64 {\n\treturn totalShares\n}\n\n// GoalBalance returns the locked balance of goal id in ugnot.\nfunc GoalBalance(id uint64) int64 {\n\treturn mustGetGoal(id).Balance\n}\n\n// PendingBonus returns the pool bonus goal id would receive if withdrawn now.\nfunc PendingBonus(id uint64) int64 {\n\tg := mustGetGoal(id)\n\tif g.Status != Active {\n\t\treturn 0\n\t}\n\treturn g.accrued + pendingFor(g)\n}\n\n// --- internals ---\n\n// userCaller returns the caller, and only accepts direct calls from a user\n// wallet. A realm or a `maketx run` script in between could attach coins to\n// the transaction without forwarding them here, so OriginSend would describe\n// coins this realm never received.\nfunc userCaller(cur realm) address {\n\tprev := cur.Previous()\n\tif !prev.IsUserCall() {\n\t\tpanic(\"Uhodl only accepts direct calls from a wallet\")\n\t}\n\treturn prev.Address()\n}\n\n// sentUgnot returns the ugnot attached to the call and rejects other denoms,\n// which would otherwise be stuck in the realm forever.\nfunc sentUgnot() int64 {\n\tsent := unsafe.OriginSend()\n\tvar amount int64\n\tfor _, c := range sent {\n\t\tif c.Denom != denom {\n\t\t\tpanic(\"only ugnot can be saved\")\n\t\t}\n\t\tamount += c.Amount\n\t}\n\tif amount < 0 {\n\t\tpanic(\"invalid amount\")\n\t}\n\treturn amount\n}\n\nfunc addDeposit(g *Goal, from address, amount int64, now time.Time) {\n\tif amount < MinDeposit {\n\t\tpanic(\"minimum deposit is 0.1 GNOT (100000ugnot)\")\n\t}\n\tsettle(g)\n\tg.Balance += amount\n\taddShares(amount)\n\tg.rewardDebt = debtFor(g.Balance)\n\ttotalSaved += amount\n\n\tif from == g.Owner {\n\t\tg.Deposits++\n\t\ttoday := now.Unix() / 86400\n\t\tswitch {\n\t\tcase today == g.lastDay:\n\t\t\t// same day, streak unchanged\n\t\tcase today == g.lastDay+1:\n\t\t\tg.Streak++\n\t\tdefault:\n\t\t\tg.Streak = 1\n\t\t}\n\t\tg.lastDay = today\n\t\tif g.Streak > g.BestStreak {\n\t\t\tg.BestStreak = g.Streak\n\t\t}\n\t} else {\n\t\tg.Gifts++\n\t\tg.GiftTotal += amount\n\t}\n}\n\nfunc pay(cur realm, to address, amount int64) {\n\tif amount <= 0 {\n\t\treturn\n\t}\n\tb := banker.NewBanker(banker.BankerTypeRealmSend, cur)\n\tb.SendCoins(cur.Address(), to, chain.Coins{{denom, amount}})\n}\n\nfunc assertOwner(g *Goal, caller address) {\n\tif g.Owner != caller {\n\t\tpanic(\"only the owner of this goal can do that\")\n\t}\n}\n\nfunc validateName(name string) string {\n\tif name == \"\" {\n\t\treturn \"give your goal a name\"\n\t}\n\tif len(name) > MaxNameLen {\n\t\treturn \"name is too long (max \" + strconv.Itoa(MaxNameLen) + \" characters)\"\n\t}\n\tfor _, r := range name {\n\t\tif r < 32 || r == 127 {\n\t\t\treturn \"name cannot contain control characters\"\n\t\t}\n\t}\n\treturn \"\"\n}\n\nfunc goalKey(id uint64) string {\n\ts := strconv.FormatUint(id, 10)\n\treturn strings.Repeat(\"0\", 20-len(s)) + s\n}\n\nfunc getGoal(id uint64) *Goal {\n\tv := goals.Get(goalKey(id))\n\tif v == nil {\n\t\treturn nil\n\t}\n\treturn v.(*Goal)\n}\n\nfunc mustGetGoal(id uint64) *Goal {\n\tg := getGoal(id)\n\tif g == nil {\n\t\tpanic(\"goal \" + strconv.FormatUint(id, 10) + \" not found\")\n\t}\n\treturn g\n}\n\nfunc ownerGoals(owner address) []uint64 {\n\tv := byOwner.Get(owner.String())\n\tif v == nil {\n\t\treturn nil\n\t}\n\treturn v.([]uint64)\n}\n"}, {"path": "realm/pool.gno", "note": "community pool math", "text": "package uhodl\n\nimport \"math/bits\"\n\n// Community pool accounting.\n//\n// Penalties are shared among active savers in proportion to their locked\n// balance at the moment the penalty arrives, using a reward-per-share\n// accumulator: every saver's share is computed lazily, so a penalty costs the\n// same gas whether there are 2 savers or 20,000.\n//\n//   acc         grows by penalty * accScale / totalShares at each penalty\n//   pending(g)  = g.Balance * acc / accScale - g.rewardDebt\n//\n// Solvency: rounding always goes down, any remainder stays in\n// `undistributed`, and every bonus is capped by `bonusReserve`, the amount\n// actually handed out, so the realm can never owe more than it holds.\n\nconst accScale uint64 = 1_000_000_000\n\nvar (\n\ttotalShares    int64  // sum of balances of active goals, in ugnot\n\tacc            uint64 // accumulated bonus per share, scaled by accScale\n\tundistributed  int64  // pool coins not yet assigned to anyone\n\tbonusReserve   int64  // pool coins assigned to savers but not yet paid\n\ttotalPenalties int64  // all penalties ever collected\n)\n\nfunc addShares(amount int64)    { totalShares += amount }\nfunc removeShares(amount int64) { totalShares -= amount }\n\n// debtFor is the part of the accumulator a balance has already been credited.\nfunc debtFor(balance int64) uint64 {\n\treturn mulDiv(uint64(balance), acc, accScale)\n}\n\n// pendingFor is the bonus earned by g since its last settlement.\nfunc pendingFor(g *Goal) int64 {\n\tif g.Balance <= 0 {\n\t\treturn 0\n\t}\n\towed := debtFor(g.Balance)\n\tif owed <= g.rewardDebt {\n\t\treturn 0\n\t}\n\treturn int64(owed - g.rewardDebt)\n}\n\n// settle moves the pending bonus of g into g.accrued and returns the total\n// bonus g is owed, capped by what the pool really holds.\nfunc settle(g *Goal) int64 {\n\tg.accrued += pendingFor(g)\n\tg.rewardDebt = debtFor(g.Balance)\n\tif g.accrued > bonusReserve {\n\t\tg.accrued = bonusReserve\n\t}\n\treturn g.accrued\n}\n\n// takeFromReserve removes a paid-out or forfeited bonus from the reserve.\nfunc takeFromReserve(amount int64) {\n\tif amount > bonusReserve {\n\t\tamount = bonusReserve\n\t}\n\tbonusReserve -= amount\n}\n\n// distribute shares amount among all active savers.\nfunc distribute(amount int64) {\n\tif amount <= 0 {\n\t\treturn\n\t}\n\tamount += undistributed\n\tundistributed = 0\n\n\tif totalShares <= 0 {\n\t\t// Nobody is saving right now: keep it for the next penalty.\n\t\tundistributed = amount\n\t\treturn\n\t}\n\tinc := mulDiv(uint64(amount), accScale, uint64(totalShares))\n\tif inc == 0 {\n\t\tundistributed = amount\n\t\treturn\n\t}\n\tnext, carry := bits.Add64(acc, inc, 0)\n\tif carry != 0 {\n\t\tundistributed = amount\n\t\treturn\n\t}\n\tacc = next\n\thanded := int64(mulDiv(inc, uint64(totalShares), accScale))\n\tbonusReserve += handed\n\tundistributed = amount - handed\n}\n\n// PoolSize returns the community pool in ugnot: coins assigned to savers but\n// not yet paid, plus coins waiting for the next distribution.\nfunc PoolSize() int64 {\n\treturn bonusReserve + undistributed\n}\n\n// mulDiv returns floor(a*b/c) using a 128-bit intermediate product.\nfunc mulDiv(a, b, c uint64) uint64 {\n\tif c == 0 {\n\t\tpanic(\"division by zero\")\n\t}\n\thi, lo := bits.Mul64(a, b)\n\tif hi >= c {\n\t\tpanic(\"overflow\")\n\t}\n\tq, _ := bits.Div64(hi, lo, c)\n\treturn q\n}\n"}, {"path": "realm/render.gno", "note": "gnoweb pages", "text": "package uhodl\n\nimport (\n\t\"chain/runtime\"\n\t\"strconv\"\n\t\"strings\"\n\t\"time\"\n\n\t\"gno.land/p/moul/txlink/v0\"\n)\n\n// Render draws the realm's pages in gnoweb:\n//\n//\t\"\"             home page with stats and the latest goals\n//\t\"goal/<id>\"    one goal, with buttons to save, withdraw or break\n//\t\"saver/<addr>\" every goal of one saver\nfunc Render(path string) string {\n\tpath = strings.Trim(path, \"/\")\n\tparts := strings.Split(path, \"/\")\n\tswitch {\n\tcase path == \"\":\n\t\treturn renderHome()\n\tcase len(parts) == 2 && parts[0] == \"goal\":\n\t\tid, err := strconv.ParseUint(parts[1], 10, 64)\n\t\tif err != nil {\n\t\t\treturn \"# Not found\\n\\nThat is not a goal number.\\n\\n[\u2190 Back home](\" + homeLink() + \")\"\n\t\t}\n\t\tg := getGoal(id)\n\t\tif g == nil {\n\t\t\treturn \"# Not found\\n\\nThere is no goal #\" + parts[1] + \".\\n\\n[\u2190 Back home](\" + homeLink() + \")\"\n\t\t}\n\t\treturn renderGoal(g)\n\tcase len(parts) == 2 && parts[0] == \"saver\":\n\t\treturn renderSaver(address(parts[1]))\n\t}\n\treturn \"# Not found\\n\\n[\u2190 Back home](\" + homeLink() + \")\"\n}\n\nfunc renderHome() string {\n\tvar b strings.Builder\n\tb.WriteString(\"# \ud83d\udd12 Uhodl\\n\\n\")\n\tb.WriteString(\"*Lock your GNOT in a realm. Hodl till it's time.*\\n\\n\")\n\tb.WriteString(\"Set a savings goal, lock it until a date, and save into it whenever you like. \")\n\tb.WriteString(\"The realm holds the coins: nobody can take them out early, not even you, \")\n\tb.WriteString(\"unless you break the lock and pay a 10% penalty to the savers who kept theirs.\\n\\n\")\n\n\tb.WriteString(\"| \ud83d\udd12 Locked now | \ud83c\udfaf Active goals | \ud83e\udd1d Community pool | \u2705 Locks kept | \ud83d\udc94 Locks broken |\\n\")\n\tb.WriteString(\"|---|---|---|---|---|\\n\")\n\tb.WriteString(\"| \" + fmtGnot(totalShares) + \" | \" + strconv.Itoa(activeCount) + \" | \" + fmtGnot(PoolSize()) +\n\t\t\" | \" + strconv.Itoa(keptCount) + \" | \" + strconv.Itoa(brokenCount) + \" |\\n\\n\")\n\n\tb.WriteString(\"## Start a goal\\n\\n\")\n\tb.WriteString(\"[**\u2795 Create a goal**](\" + self.NewLink(\"CreateGoal\").\n\t\tAddArgs(\"name\", \"\", \"targetGnot\", \"\", \"lockDays\", \"\").URL() + \")\")\n\tb.WriteString(\" (name it, set a target in GNOT and a lock in days; attach GNOT to save straight away)\\n\\n\")\n\n\tb.WriteString(\"## How it works\\n\\n\")\n\tb.WriteString(\"1. **Create a goal**, such as *Laptop: 50 GNOT, locked 90 days*.\\n\")\n\tb.WriteString(\"2. **Save** into it whenever you like. Save on consecutive days to grow your \ud83d\udd25 streak. Friends can gift into your goal too.\\n\")\n\tb.WriteString(\"3. **When the lock ends**, withdraw everything, plus your share of the community pool.\\n\")\n\tb.WriteString(\"4. **Can't wait?** Break the lock early: you get 90% back, and the other 10% goes to the savers who are still holding.\\n\\n\")\n\n\tb.WriteString(\"## Latest goals\\n\\n\")\n\tif goals.Size() == 0 {\n\t\tb.WriteString(\"No goals yet. Be the first saver!\\n\\n\")\n\t} else {\n\t\tb.WriteString(\"| Goal | Saver | Saved | Progress | Unlocks | Status |\\n|---|---|---|---|---|---|\\n\")\n\t\tn := 0\n\t\tgoals.ReverseIterate(\"\", \"\", func(_ string, v any) bool {\n\t\t\tg := v.(*Goal)\n\t\t\tb.WriteString(\"| [\" + escape(g.Name) + \"](\" + goalLink(g.ID) + \") | \" +\n\t\t\t\tsaverMD(g.Owner) + \" | \" + fmtGnot(g.Balance) + \" | \" + bar(g, 10) + \" | \" +\n\t\t\t\tfmtDate(g.UnlockAt) + \" | \" + statusBadge(g) + \" |\\n\")\n\t\t\tn++\n\t\t\treturn n >= 10\n\t\t})\n\t\tb.WriteString(\"\\n\")\n\t}\n\n\tb.WriteString(\"---\\n\\nFind your own goals at `:saver/<your address>`. \")\n\tb.WriteString(\"Penalty \" + strconv.FormatInt(PenaltyBps/100, 10) + \"% \u00b7 minimum deposit 0.1 GNOT \u00b7 locks from \" +\n\t\tstrconv.Itoa(MinLockDays) + \" to \" + strconv.Itoa(MaxLockDays) + \" days.\\n\")\n\treturn b.String()\n}\n\nfunc renderGoal(g *Goal) string {\n\tnow := time.Now()\n\tvar b strings.Builder\n\tb.WriteString(\"[\u2190 Uhodl](\" + homeLink() + \")\\n\\n\")\n\tb.WriteString(\"# \" + escape(g.Name) + \"\\n\\n\")\n\tb.WriteString(\"Goal #\" + strconv.FormatUint(g.ID, 10) + \" by \" + saverMD(g.Owner) + \" \u00b7 \" + statusBadge(g) + \"\\n\\n\")\n\n\tif g.Status == Active {\n\t\tb.WriteString(\"## \" + fmtGnot(g.Balance) + \" of \" + fmtGnot(g.Target) + \"\\n\\n\")\n\t\tb.WriteString(\"`\" + bar(g, 20) + \"` \" + strconv.FormatInt(percent(g), 10) + \"%\\n\\n\")\n\t\tif g.Balance >= g.Target {\n\t\t\tb.WriteString(\"\ud83c\udfaf **Target reached!** Keep holding until the unlock date.\\n\\n\")\n\t\t}\n\n\t\tb.WriteString(\"| | |\\n|---|---|\\n\")\n\t\tif now.Before(g.UnlockAt) {\n\t\t\tb.WriteString(\"| \ud83d\udd12 Unlocks | \" + fmtDate(g.UnlockAt) + \" (in \" + daysLeft(g.UnlockAt, now) + \") |\\n\")\n\t\t} else {\n\t\t\tb.WriteString(\"| \ud83d\udd13 Unlocked | since \" + fmtDate(g.UnlockAt) + \" |\\n\")\n\t\t}\n\t\tb.WriteString(\"| \ud83d\udd25 Streak | \" + plural(g.Streak, \"day\") + \" (best \" + plural(g.BestStreak, \"day\") + \") |\\n\")\n\t\tb.WriteString(\"| \ud83d\udcb0 Deposits | \" + strconv.Itoa(g.Deposits) + \" |\\n\")\n\t\tif g.Gifts > 0 {\n\t\t\tb.WriteString(\"| \ud83c\udf81 Gifts | \" + strconv.Itoa(g.Gifts) + \" (\" + fmtGnot(g.GiftTotal) + \") |\\n\")\n\t\t}\n\t\tb.WriteString(\"| \ud83e\udd1d Pool bonus earned | \" + fmtGnot(PendingBonus(g.ID)) + \" |\\n\")\n\t\tb.WriteString(\"| \ud83d\udcc5 Started | \" + fmtDate(g.CreatedAt) + \" |\\n\\n\")\n\n\t\tid := strconv.FormatUint(g.ID, 10)\n\t\tif now.Before(g.UnlockAt) {\n\t\t\tb.WriteString(\"## Save\\n\\n\")\n\t\t\tb.WriteString(\"[\ud83d\udcb0 Save 1 GNOT](\" + self.NewLink(\"Deposit\").AddArgs(\"id\", id).SetSend(\"1000000ugnot\").URL() + \") \u00b7 \")\n\t\t\tb.WriteString(\"[\ud83d\udcb0 Save 5 GNOT](\" + self.NewLink(\"Deposit\").AddArgs(\"id\", id).SetSend(\"5000000ugnot\").URL() + \") \u00b7 \")\n\t\t\tb.WriteString(\"[\ud83d\udcb0 Save another amount](\" + self.NewLink(\"Deposit\").AddArgs(\"id\", id).URL() + \")\\n\\n\")\n\t\t\tb.WriteString(\"Anyone can save into this goal, so share the link with family and friends.\\n\\n\")\n\n\t\t\tb.WriteString(\"## Owner actions\\n\\n\")\n\t\t\tb.WriteString(\"[\u23f3 Extend the lock](\" + self.NewLink(\"ExtendLock\").AddArgs(\"id\", id, \"extraDays\", \"\").URL() + \")\\n\\n\")\n\t\t\tpenalty := g.Balance * PenaltyBps / 10_000\n\t\t\tb.WriteString(\"[\ud83d\udc94 Break the lock early](\" + self.NewLink(\"BreakEarly\").AddArgs(\"id\", id).URL() + \"): \")\n\t\t\tb.WriteString(\"you would get \" + fmtGnot(g.Balance-penalty) + \" back and lose \" + fmtGnot(penalty))\n\t\t\tif bonus := PendingBonus(g.ID); bonus > 0 {\n\t\t\t\tb.WriteString(\" plus your \" + fmtGnot(bonus) + \" pool bonus\")\n\t\t\t}\n\t\t\tb.WriteString(\".\\n\")\n\t\t} else {\n\t\t\tb.WriteString(\"## Collect\\n\\n\")\n\t\t\tb.WriteString(\"[\ud83d\udd13 **Withdraw \" + fmtGnot(g.Balance+PendingBonus(g.ID)) + \"**](\" +\n\t\t\t\tself.NewLink(\"Withdraw\").AddArgs(\"id\", id).URL() + \") (only the owner can withdraw)\\n\")\n\t\t}\n\t\treturn b.String()\n\t}\n\n\t// closed goal\n\tb.WriteString(\"| | |\\n|---|---|\\n\")\n\tb.WriteString(\"| \ud83d\udcc5 Started | \" + fmtDate(g.CreatedAt) + \" |\\n\")\n\tb.WriteString(\"| \ud83d\udd12 Unlock date | \" + fmtDate(g.UnlockAt) + \" |\\n\")\n\tb.WriteString(\"| \ud83c\udfc1 Closed | \" + fmtDate(g.ClosedAt) + \" |\\n\")\n\tb.WriteString(\"| \ud83d\udd25 Best streak | \" + plural(g.BestStreak, \"day\") + \" |\\n\")\n\tif g.Status == Withdrawn {\n\t\tb.WriteString(\"| \u2705 Paid out | \" + fmtGnot(g.PaidOut) + \" saved + \" + fmtGnot(g.Bonus) + \" pool bonus |\\n\")\n\t} else {\n\t\tb.WriteString(\"| \ud83d\udc94 Paid out | \" + fmtGnot(g.PaidOut) + \" |\\n\")\n\t\tb.WriteString(\"| \ud83e\udd1d Given to the pool | \" + fmtGnot(g.Penalty+g.Forfeit) + \" |\\n\")\n\t}\n\treturn b.String()\n}\n\nfunc renderSaver(owner address) string {\n\tvar b strings.Builder\n\tb.WriteString(\"[\u2190 Uhodl](\" + homeLink() + \")\\n\\n\")\n\tb.WriteString(\"# Saver \" + shortAddr(owner) + \"\\n\\n\")\n\tids := ownerGoals(owner)\n\tif len(ids) == 0 {\n\t\tb.WriteString(\"No goals yet.\\n\")\n\t\treturn b.String()\n\t}\n\tvar locked, kept, broken int64\n\tb.WriteString(\"| Goal | Saved | Progress | Unlocks | Status |\\n|---|---|---|---|---|\\n\")\n\tfor i := len(ids) - 1; i >= 0; i-- {\n\t\tg := getGoal(ids[i])\n\t\tswitch g.Status {\n\t\tcase Active:\n\t\t\tlocked += g.Balance\n\t\tcase Withdrawn:\n\t\t\tkept++\n\t\tcase Broken:\n\t\t\tbroken++\n\t\t}\n\t\tb.WriteString(\"| [\" + escape(g.Name) + \"](\" + goalLink(g.ID) + \") | \" + fmtGnot(g.Balance) + \" | \" +\n\t\t\tbar(g, 10) + \" | \" + fmtDate(g.UnlockAt) + \" | \" + statusBadge(g) + \" |\\n\")\n\t}\n\tb.WriteString(\"\\n**Locked now:** \" + fmtGnot(locked) + \" \u00b7 **Locks kept:** \" + strconv.FormatInt(kept, 10) +\n\t\t\" \u00b7 **Locks broken:** \" + strconv.FormatInt(broken, 10) + \"\\n\")\n\treturn b.String()\n}\n\n// --- formatting helpers ---\n\nfunc homeLink() string          { return realmPath() }\nfunc goalLink(id uint64) string { return realmPath() + \":goal/\" + strconv.FormatUint(id, 10) }\nfunc saverMD(a address) string {\n\treturn \"[\" + shortAddr(a) + \"](\" + realmPath() + \":saver/\" + a.String() + \")\"\n}\n\n// self is this realm, for building transaction links; selfPath is its\n// gnoweb path (\"/r/...\"). Both are set once in init.\nvar (\n\tself     txlink.Realm\n\tselfPath string\n)\n\nfunc init(cur realm) {\n\tself = txlink.Realm(cur.PkgPath())\n\tselfPath = strings.TrimPrefix(cur.PkgPath(), runtime.ChainDomain())\n}\n\nfunc realmPath() string { return selfPath }\n\nfunc shortAddr(a address) string {\n\ts := a.String()\n\tif len(s) <= 12 {\n\t\treturn s\n\t}\n\treturn s[:8] + \"\u2026\" + s[len(s)-4:]\n}\n\nfunc statusBadge(g *Goal) string {\n\tswitch g.Status {\n\tcase Withdrawn:\n\t\treturn \"\u2705 kept\"\n\tcase Broken:\n\t\treturn \"\ud83d\udc94 broken\"\n\t}\n\tif time.Now().Before(g.UnlockAt) {\n\t\treturn \"\ud83d\udd12 locked\"\n\t}\n\treturn \"\ud83d\udd13 unlocked\"\n}\n\nfunc percent(g *Goal) int64 {\n\tif g.Target <= 0 {\n\t\treturn 0\n\t}\n\tp := g.Balance * 100 / g.Target\n\tif p > 100 {\n\t\tp = 100\n\t}\n\treturn p\n}\n\nfunc bar(g *Goal, width int) string {\n\tif g.Status != Active {\n\t\treturn strings.Repeat(\"\u00b7\", width)\n\t}\n\tfilled := int(percent(g)) * width / 100\n\treturn strings.Repeat(\"\u2588\", filled) + strings.Repeat(\"\u2591\", width-filled)\n}\n\nfunc fmtGnot(u int64) string {\n\tneg := u < 0\n\tif neg {\n\t\tu = -u\n\t}\n\twhole := u / UgnotPerGnot\n\tfrac := u % UgnotPerGnot\n\ts := strconv.FormatInt(whole, 10)\n\tif frac != 0 {\n\t\tf := strconv.FormatInt(frac, 10)\n\t\tf = strings.Repeat(\"0\", 6-len(f)) + f\n\t\ts += \".\" + strings.TrimRight(f, \"0\")\n\t}\n\tif neg {\n\t\ts = \"-\" + s\n\t}\n\treturn s + \" GNOT\"\n}\n\nfunc fmtDate(t time.Time) string { return t.UTC().Format(\"2 Jan 2006\") }\n\nfunc daysLeft(until, now time.Time) string {\n\td := until.Sub(now)\n\tdays := int((d + day - 1) / day)\n\tif days <= 1 {\n\t\thours := int((d + time.Hour - 1) / time.Hour)\n\t\tif hours < 24 {\n\t\t\treturn plural(hours, \"hour\")\n\t\t}\n\t}\n\treturn plural(days, \"day\")\n}\n\nfunc plural(n int, unit string) string {\n\tif n == 1 {\n\t\treturn \"1 \" + unit\n\t}\n\treturn strconv.Itoa(n) + \" \" + unit + \"s\"\n}\n\n// escape neutralises markdown and HTML in user-supplied text.\nfunc escape(s string) string {\n\tvar b strings.Builder\n\tfor _, r := range s {\n\t\tswitch r {\n\t\tcase '\\\\', '`', '*', '_', '{', '}', '[', ']', '(', ')', '#', '+', '-', '!', '|', '<', '>', '~':\n\t\t\tb.WriteRune('\\\\')\n\t\t}\n\t\tb.WriteRune(r)\n\t}\n\treturn b.String()\n}\n"}, {"path": "realm/gnomod.toml", "note": "module file", "text": "module = \"gno.land/r/uhodl/v0\"\ngno = \"0.9\"\n"}, {"path": "realm/z_flow_test.gno", "note": "scenario tests", "text": "package uhodl_test\n\nimport (\n\t\"chain\"\n\t\"chain/banker\"\n\t\"strconv\"\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n\n\t\"gno.land/p/nt/testutils/v0\"\n\t\"gno.land/p/nt/uassert/v0\"\n\t\"gno.land/p/nt/urequire/v0\"\n\n\thodl \"gno.land/r/uhodl/v0\"\n)\n\nvar (\n\talice = testutils.TestAddress(\"alice\")\n\tbob   = testutils.TestAddress(\"bob\")\n\tcarol = testutils.TestAddress(\"carol\")\n\teve   = testutils.TestAddress(\"eve\")\n\n\trealmAddr = chain.PackageAddress(\"gno.land/r/uhodl/v0\")\n)\n\nconst gnot = hodl.UgnotPerGnot\n\n// send attaches `amount` ugnot to the next call. The coins are issued to the\n// realm, as the chain does for a real tx. (testing.SetRealm must be called in\n// the test function itself: it applies to the calling frame.)\nfunc send(amount int64) {\n\tif amount > 0 {\n\t\ttesting.SetOriginSend(chain.Coins{{\"ugnot\", amount}})\n\t\ttesting.IssueCoins(realmAddr, chain.Coins{{\"ugnot\", amount}})\n\t} else {\n\t\ttesting.SetOriginSend(nil)\n\t}\n}\n\nfunc balanceOf(a address) int64 {\n\treturn banker.NewReadonlyBanker().GetCoins(a).AmountOf(\"ugnot\")\n}\n\n// skipDays moves the chain clock forward (5 seconds per block).\nfunc skipDays(days int) {\n\ttesting.SkipHeights(int64(days) * 86400 / 5)\n}\n\n// Runs first, while no goal exists yet.\nfunc TestPoolWaitsWhenNobodyElseIsSaving(cur realm, t *testing.T) {\n\turequire.Equal(t, int64(0), hodl.TotalLocked())\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(10 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Lonely\", 10, 30)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\thodl.BreakEarly(cross(cur), id)\n\t// Nobody else is saving: the 1 GNOT penalty waits in the pool.\n\tuassert.Equal(t, int64(1*gnot), hodl.PoolSize())\n\n\t// The next penalty is shared with the waiting pool among active savers.\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(10 * gnot)\n\tkeep := hodl.CreateGoal(cross(cur), \"Keeper\", 10, 30)\n\ttesting.SetRealm(testing.NewUserRealm(carol))\n\tsend(10 * gnot)\n\tbrk := hodl.CreateGoal(cross(cur), \"Breaker\", 10, 30)\n\ttesting.SetRealm(testing.NewUserRealm(carol))\n\tsend(0)\n\thodl.BreakEarly(cross(cur), brk)\n\n\tgot := hodl.PendingBonus(keep)\n\tuassert.True(t, got >= 2*gnot-2 && got <= 2*gnot, \"keeper should get the waiting pool plus the new penalty, got \"+strconv.FormatInt(got, 10))\n\n\tskipDays(31)\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(0)\n\tbefore := balanceOf(bob)\n\thodl.Withdraw(cross(cur), keep)\n\tuassert.Equal(t, before+10*gnot+got, balanceOf(bob))\n}\n\nfunc TestHappyPath(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(2 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Laptop\", 50, 30)\n\turequire.Equal(t, int64(2*gnot), hodl.GoalBalance(id))\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(3 * gnot)\n\thodl.Deposit(cross(cur), id)\n\tuassert.Equal(t, int64(5*gnot), hodl.GoalBalance(id))\n\n\t// Locked: withdrawing now must fail.\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"still locked\", func() { hodl.Withdraw(cross(cur), id) })\n\n\tskipDays(31)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tbefore := balanceOf(alice)\n\thodl.Withdraw(cross(cur), id)\n\tuassert.Equal(t, before+5*gnot, balanceOf(alice))\n\n\tg := hodl.GetGoal(id)\n\tuassert.True(t, g.Status == hodl.Withdrawn, \"status should be kept\")\n\tuassert.Equal(t, int64(0), g.Balance)\n\tuassert.Equal(t, int64(5*gnot), g.PaidOut)\n\n\t// Cannot withdraw twice.\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"closed\", func() { hodl.Withdraw(cross(cur), id) })\n}\n\nfunc TestOnlyOwnerCanTouchGoal(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Rent\", 10, 1)\n\n\ttesting.SetRealm(testing.NewUserRealm(eve))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"only the owner\", func() { hodl.BreakEarly(cross(cur), id) })\n\tuassert.AbortsContains(t, cur, \"only the owner\", func() { hodl.ExtendLock(cross(cur), id, 5) })\n\n\tskipDays(2)\n\ttesting.SetRealm(testing.NewUserRealm(eve))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"only the owner\", func() { hodl.Withdraw(cross(cur), id) })\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\thodl.Withdraw(cross(cur), id)\n}\n\nfunc TestGiftsCountButNotForStreak(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"School fees\", 20, 10)\n\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(2 * gnot)\n\thodl.Deposit(cross(cur), id)\n\n\tg := hodl.GetGoal(id)\n\tuassert.Equal(t, int64(3*gnot), g.Balance)\n\tuassert.Equal(t, 1, g.Gifts)\n\tuassert.Equal(t, int64(2*gnot), g.GiftTotal)\n\tuassert.Equal(t, 1, g.Deposits)\n\tuassert.Equal(t, 1, g.Streak)\n\n\t// The gift goes to alice at withdrawal, not back to bob.\n\tskipDays(11)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tbefore := balanceOf(alice)\n\thodl.Withdraw(cross(cur), id)\n\tuassert.Equal(t, before+3*gnot, balanceOf(alice))\n}\n\nfunc TestStreak(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Streaky\", 100, 60)\n\tfor i := 0; i < 3; i++ {\n\t\tskipDays(1)\n\t\ttesting.SetRealm(testing.NewUserRealm(alice))\n\t\tsend(1 * gnot)\n\t\thodl.Deposit(cross(cur), id)\n\t}\n\tuassert.Equal(t, 4, hodl.GetGoal(id).Streak)\n\n\t// Same day again: unchanged.\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\thodl.Deposit(cross(cur), id)\n\tuassert.Equal(t, 4, hodl.GetGoal(id).Streak)\n\n\t// Miss two days: back to 1, best stays 4.\n\tskipDays(3)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\thodl.Deposit(cross(cur), id)\n\tg := hodl.GetGoal(id)\n\tuassert.Equal(t, 1, g.Streak)\n\tuassert.Equal(t, 4, g.BestStreak)\n}\n\nfunc TestBreakEarlyPaysPenaltyToKeepers(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(30 * gnot)\n\tbobID := hodl.CreateGoal(cross(cur), \"Bob car\", 100, 30)\n\ttesting.SetRealm(testing.NewUserRealm(carol))\n\tsend(10 * gnot)\n\tcarolID := hodl.CreateGoal(cross(cur), \"Carol phone\", 50, 30)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(20 * gnot)\n\taliceID := hodl.CreateGoal(cross(cur), \"Alice trip\", 50, 30)\n\n\tbob0 := hodl.PendingBonus(bobID)\n\tcarol0 := hodl.PendingBonus(carolID)\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tbefore := balanceOf(alice)\n\thodl.BreakEarly(cross(cur), aliceID)\n\n\t// Alice gets 90% back.\n\tuassert.Equal(t, before+18*gnot, balanceOf(alice))\n\tg := hodl.GetGoal(aliceID)\n\tuassert.True(t, g.Status == hodl.Broken, \"status should be broken\")\n\tuassert.Equal(t, int64(2*gnot), g.Penalty)\n\n\t// The 2 GNOT penalty is shared among everyone still saving, by balance.\n\tbobGain := hodl.PendingBonus(bobID) - bob0\n\tcarolGain := hodl.PendingBonus(carolID) - carol0\n\tuassert.True(t, bobGain > 0, \"bob should earn a bonus\")\n\tuassert.True(t, carolGain > 0, \"carol should earn a bonus\")\n\tdiff := bobGain - 3*carolGain // bob saves 3x carol\n\tif diff < 0 {\n\t\tdiff = -diff\n\t}\n\tuassert.True(t, diff <= 3, \"bonus must be proportional to balance\")\n\n\t// The breaker earns nothing from her own penalty.\n\tuassert.Equal(t, int64(0), hodl.PendingBonus(aliceID))\n\n\t// Breaking twice is impossible.\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"closed\", func() { hodl.BreakEarly(cross(cur), aliceID) })\n\n\t// Bob keeps his lock and collects principal + bonus.\n\tskipDays(31)\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(0)\n\texpected := 30*gnot + hodl.PendingBonus(bobID)\n\tbefore = balanceOf(bob)\n\thodl.Withdraw(cross(cur), bobID)\n\tuassert.Equal(t, before+expected, balanceOf(bob))\n\tuassert.Equal(t, int64(0), hodl.PendingBonus(bobID))\n}\n\nfunc TestBreakerForfeitsEarnedBonus(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(10 * gnot)\n\ta := hodl.CreateGoal(cross(cur), \"A\", 10, 30)\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(10 * gnot)\n\tb := hodl.CreateGoal(cross(cur), \"B\", 10, 30)\n\ttesting.SetRealm(testing.NewUserRealm(carol))\n\tsend(10 * gnot)\n\tc := hodl.CreateGoal(cross(cur), \"C\", 10, 30)\n\n\t// carol breaks: alice and bob both earn.\n\ttesting.SetRealm(testing.NewUserRealm(carol))\n\tsend(0)\n\thodl.BreakEarly(cross(cur), c)\n\taliceBonus := hodl.PendingBonus(a)\n\tuassert.True(t, aliceBonus > 0)\n\n\t// alice breaks too: she loses her bonus, and it flows to bob.\n\tbobBefore := hodl.PendingBonus(b)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\thodl.BreakEarly(cross(cur), a)\n\tuassert.Equal(t, aliceBonus, hodl.GetGoal(a).Forfeit)\n\tuassert.True(t, hodl.PendingBonus(b)-bobBefore >= aliceBonus, \"forfeited bonus must go to keepers\")\n}\n\nfunc TestCannotBreakAfterUnlockOrDepositIntoUnlocked(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Short\", 5, 1)\n\tskipDays(2)\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"lock has ended\", func() { hodl.BreakEarly(cross(cur), id) })\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tuassert.AbortsContains(t, cur, \"already unlocked\", func() { hodl.Deposit(cross(cur), id) })\n}\n\nfunc TestExtendLockOnlyLonger(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Extend me\", 5, 10)\n\tunlock := hodl.GetGoal(id).UnlockAt\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\thodl.ExtendLock(cross(cur), id, 5)\n\tuassert.True(t, hodl.GetGoal(id).UnlockAt.Sub(unlock) == 5*24*time.Hour)\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"extraDays must be\", func() { hodl.ExtendLock(cross(cur), id, 0) })\n\tuassert.AbortsContains(t, cur, \"extraDays must be\", func() { hodl.ExtendLock(cross(cur), id, -3) })\n}\n\nfunc TestInputValidation(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"give your goal a name\", func() { hodl.CreateGoal(cross(cur), \"   \", 10, 10) })\n\tuassert.AbortsContains(t, cur, \"too long\", func() { hodl.CreateGoal(cross(cur), strings.Repeat(\"x\", 49), 10, 10) })\n\tuassert.AbortsContains(t, cur, \"control characters\", func() { hodl.CreateGoal(cross(cur), \"bad\\nname\", 10, 10) })\n\tuassert.AbortsContains(t, cur, \"target must be\", func() { hodl.CreateGoal(cross(cur), \"zero\", 0, 10) })\n\tuassert.AbortsContains(t, cur, \"lock must be\", func() { hodl.CreateGoal(cross(cur), \"nolock\", 10, 0) })\n\tuassert.AbortsContains(t, cur, \"lock must be\", func() { hodl.CreateGoal(cross(cur), \"toolong\", 10, 3651) })\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(50_000) // below the 0.1 GNOT minimum\n\tuassert.AbortsContains(t, cur, \"minimum deposit\", func() { hodl.CreateGoal(cross(cur), \"tiny\", 10, 10) })\n\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tid := hodl.CreateGoal(cross(cur), \"Empty start\", 10, 10)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tuassert.AbortsContains(t, cur, \"send some GNOT\", func() { hodl.Deposit(cross(cur), id) })\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(1 * gnot)\n\tuassert.AbortsContains(t, cur, \"not found\", func() { hodl.Deposit(cross(cur), 999999) })\n}\n\nfunc TestOtherDenomsRejected(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\tid := hodl.CreateGoal(cross(cur), \"Denoms\", 10, 10)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(0)\n\ttesting.SetOriginSend(chain.Coins{{\"foo\", 1000000}})\n\tuassert.AbortsContains(t, cur, \"only ugnot\", func() { hodl.Deposit(cross(cur), id) })\n}\n\nfunc TestRealmCallersRejected(cur realm, t *testing.T) {\n\t// A realm in the middle could claim coins it never forwarded.\n\ttesting.SetRealm(testing.NewCodeRealm(\"gno.land/r/evil/middleman\"))\n\ttesting.SetOriginSend(chain.Coins{{\"ugnot\", 5 * gnot}})\n\tuassert.AbortsContains(t, cur, \"direct calls from a wallet\", func() {\n\t\thodl.CreateGoal(cross(cur), \"steal\", 10, 10)\n\t})\n}\n\nfunc TestRender(cur realm, t *testing.T) {\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(2 * gnot)\n\tid := hodl.CreateGoal(cross(cur), \"Render *me* [now]\", 10, 10)\n\n\thome := hodl.Render(\"\")\n\tuassert.True(t, strings.Contains(home, \"Uhodl\"))\n\tuassert.True(t, strings.Contains(home, `Render \\*me\\* \\[now\\]`), \"names must be escaped\")\n\n\tpage := hodl.Render(\"goal/\" + strconv.FormatUint(id, 10))\n\tuassert.True(t, strings.Contains(page, \"2 GNOT of 10 GNOT\"), page)\n\tuassert.True(t, strings.Contains(page, \"Save 1 GNOT\"))\n\tuassert.True(t, strings.Contains(page, \"Break the lock early\"))\n\n\tuassert.True(t, strings.Contains(hodl.Render(\"saver/\"+alice.String()), \"Render\"))\n\tuassert.True(t, strings.Contains(hodl.Render(\"goal/abc\"), \"Not found\"))\n\tuassert.True(t, strings.Contains(hodl.Render(\"goal/424242\"), \"Not found\"))\n}\n\n// Runs last. Coin balances reset between tests while realm state persists,\n// so this checks solvency on deltas: across a busy scenario with odd amounts,\n// coins received minus coins paid must cover the growth of what is owed.\nfunc TestZSolvency(cur realm, t *testing.T) {\n\towed0 := hodl.TotalLocked() + hodl.PoolSize()\n\tbal0 := balanceOf(realmAddr)\n\n\tsavers := []address{alice, bob, carol, eve}\n\tamounts := []int64{1_234_567, 7_654_321, 333_333, 9_999_999}\n\tids := make([]uint64, 0)\n\tfor i, who := range savers {\n\t\ttesting.SetRealm(testing.NewUserRealm(who))\n\t\tsend(amounts[i])\n\t\tids = append(ids, hodl.CreateGoal(cross(cur), \"Solvency \"+strconv.Itoa(i), 50, 20))\n\t}\n\t// gifts and top-ups\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\tsend(1_111_111)\n\thodl.Deposit(cross(cur), ids[0])\n\t// two break early, at different times\n\ttesting.SetRealm(testing.NewUserRealm(carol))\n\thodl.BreakEarly(cross(cur), ids[2])\n\tskipDays(3)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\tsend(777_777)\n\thodl.Deposit(cross(cur), ids[0])\n\ttesting.SetRealm(testing.NewUserRealm(eve))\n\thodl.BreakEarly(cross(cur), ids[3])\n\t// the rest keep their locks and withdraw\n\tskipDays(30)\n\ttesting.SetRealm(testing.NewUserRealm(alice))\n\thodl.Withdraw(cross(cur), ids[0])\n\ttesting.SetRealm(testing.NewUserRealm(bob))\n\thodl.Withdraw(cross(cur), ids[1])\n\n\towed := hodl.TotalLocked() + hodl.PoolSize()\n\tbal := balanceOf(realmAddr)\n\tuassert.True(t, bal-bal0 >= owed-owed0,\n\t\t\"realm must stay solvent: coin delta \"+strconv.FormatInt(bal-bal0, 10)+\", owed delta \"+strconv.FormatInt(owed-owed0, 10))\n}\n"}, {"path": "realm/unit_test.gno", "note": "unit tests", "text": "package uhodl\n\nimport (\n\t\"testing\"\n\n\t\"gno.land/p/nt/uassert/v0\"\n)\n\nfunc TestFmtGnot(t *testing.T) {\n\tuassert.Equal(t, \"0 GNOT\", fmtGnot(0))\n\tuassert.Equal(t, \"1 GNOT\", fmtGnot(1_000_000))\n\tuassert.Equal(t, \"1.5 GNOT\", fmtGnot(1_500_000))\n\tuassert.Equal(t, \"0.000001 GNOT\", fmtGnot(1))\n}\n\nfunc TestMulDiv(t *testing.T) {\n\tuassert.Equal(t, uint64(6), mulDiv(4, 3, 2))\n\t// a*b overflows 64 bits but the result fits.\n\tuassert.Equal(t, uint64(1<<62), mulDiv(1<<62, 1<<40, 1<<40))\n}\n\nfunc TestEscape(t *testing.T) {\n\tuassert.Equal(t, `\\[x\\]\\(javascript:alert\\)`, escape(\"[x](javascript:alert)\"))\n\tuassert.Equal(t, `\\<script\\>`, escape(\"<script>\"))\n}\n"}, {"path": "deploy.sh", "note": "deploy to Onyx", "text": "#!/usr/bin/env bash\n# Deploy Uhodl to the Gno.land Onyx testnet under your own address.\n#\n# Usage:   ./deploy.sh <your-g1-address> <gnokey-key-name> [version]\n# Example: ./deploy.sh g1abc...xyz mykey v1\n#\n# Add DRY_RUN=1 in front to simulate without broadcasting:\n#          DRY_RUN=1 ./deploy.sh g1abc...xyz mykey\nset -euo pipefail\n\nADDR=\"${1:?your g1 address}\"\nKEY=\"${2:?your gnokey key name}\"\nVERSION=\"${3:-v1}\"\n\nCHAIN_ID=\"onyx-1\"\nREMOTE=\"https://rpc.onyx.testnets.gno.land:443\"\nPKGPATH=\"gno.land/r/${ADDR}/uhodl/${VERSION}\"\nLOCAL_PATH=\"gno.land/r/uhodl/v0\"\n\nHERE=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\nBUILD=\"$(mktemp -d)\"\ntrap 'rm -rf \"$BUILD\"' EXIT\n\n# Copy the realm without its tests (they stay in the repo) and set its path.\ncp \"$HERE\"/realm/*.gno \"$HERE\"/realm/gnomod.toml \"$BUILD\"/\nrm -f \"$BUILD\"/*_test.gno\nsed -i.bak \"s#${LOCAL_PATH}#${PKGPATH}#g\" \"$BUILD\"/gnomod.toml && rm -f \"$BUILD\"/*.bak\n\nSIMULATE=\"test\"\nif [[ \"${DRY_RUN:-0}\" == \"1\" ]]; then\n  SIMULATE=\"only\"\n  echo \"Dry run: simulating only, nothing is broadcast.\"\nfi\n\necho \"Deploying ${PKGPATH} to ${CHAIN_ID}...\"\ngnokey maketx addpkg \\\n  -pkgpath \"$PKGPATH\" \\\n  -pkgdir \"$BUILD\" \\\n  -gas-fee 50000ugnot \\\n  -gas-wanted 50000000 \\\n  -max-deposit 5000000ugnot \\\n  -simulate \"$SIMULATE\" \\\n  -chainid \"$CHAIN_ID\" \\\n  -remote \"$REMOTE\" \\\n  \"$KEY\"\n\necho\necho \"Done. Open it (it can take a few seconds to be enabled):\"\necho \"  https://onyx.testnets.gno.land/r/${ADDR}/uhodl/${VERSION}\"\n"}, {"path": "gnowork.toml", "note": "empty workspace marker", "text": "(empty file)"}, {"path": "LICENSE", "note": "MIT", "text": "MIT License\n\nCopyright (c) 2026 Uhodl contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"}]</script>
 <script>
 {
-const files = JSON.parse(document.getElementById('src').textContent);
-const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('files').innerHTML = files.map((f, i) =>
- `<div class="file"><div class="fh"><span>${esc(f.path)}<small>${esc(f.note)}</small></span><button data-copy="f${i}">Copy</button></div><pre id="f${i}">${esc(f.text)}</pre></div>`).join('');
+const CFG = {
+  rpc: 'https://rpc.onyx.testnets.gno.land:443',
+  chainId: 'onyx-1',
+  chainName: 'Gno.land Onyx',
+  pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v2',
+  web: 'https://onyx.testnets.gno.land'
+};
+const U = 1_000_000;
+const S = { addr: null, bal: null, stats: null, offset: 0, mine: [], latest: [], goal: null, timer: null, missing: false };
+const $ = id => document.getElementById(id);
+document.getElementById('gnoweb').href = CFG.web + CFG.pkg.replace('gno.land', '');
+
+// ---------- formatting ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function gnot(u, dp = 2) {
+  const v = u / U;
+  const s = v.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: v !== 0 && Math.abs(v) < 0.01 ? 6 : dp });
+  return s + ' GNOT';
+}
+const short = a => a ? a.slice(0, 7) + '…' + a.slice(-4) : '';
+const date = t => new Date(t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const nowChain = () => Math.floor(Date.now() / 1000) + S.offset;
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function left(sec) {
+  if (sec <= 0) return 'Unlocked';
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  if (d >= 1) return plural(d, 'day') + ' left';
+  if (h >= 1) return plural(h, 'hour') + ' left';
+  return plural(Math.max(m, 1), 'minute') + ' left';
+}
+function state(g) {
+  if (g.status === 'kept') return ['kept', 'Kept ✓'];
+  if (g.status === 'broken') return ['broken', 'Broken'];
+  return g.unlockAt <= nowChain() ? ['unlocked', 'Unlocked'] : ['locked', 'Locked'];
+}
+const pct = g => g.target > 0 ? Math.min(100, Math.floor(g.balance * 100 / g.target)) : 0;
+
+// ---------- chain reads ----------
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+async function abci(path, data) {
+  const res = await fetch(CFG.rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path, data: b64(data) } }) });
+  const j = await res.json();
+  const r = j.result && j.result.response && j.result.response.ResponseBase;
+  if (!r) throw new Error('No answer from the Gno network');
+  if (r.Error) throw new Error((r.Log || 'query failed').split('\n')[0]);
+  return r.Data ? unb64(r.Data) : '';
+}
+async function view(path) {
+  const txt = await abci('vm/qrender', CFG.pkg + ':' + path);
+  const j = JSON.parse(txt);
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function balanceOf(addr) {
+  try {
+    const raw = await abci('bank/balances/' + addr, '');
+    const s = JSON.parse(raw || '""');
+    const m = /(\d+)ugnot/.exec(s);
+    return m ? Number(m[1]) : 0;
+  } catch { return null; }
+}
+
+// ---------- wallet ----------
+const hasAdena = () => typeof window.adena !== 'undefined';
+async function ensureNetwork(chainId) {
+  if (chainId === CFG.chainId) return;
+  let r = await adena.SwitchNetwork(CFG.chainId);
+  if (!r || r.status !== 'success') {
+    await adena.AddNetwork({ chainId: CFG.chainId, chainName: CFG.chainName, rpcUrl: CFG.rpc });
+    r = await adena.SwitchNetwork(CFG.chainId);
+    if (!r || r.status !== 'success') throw new Error('Please switch Adena to the Onyx testnet');
+  }
+}
+async function connect(silent) {
+  if (!hasAdena()) { if (!silent) installModal(); return false; }
+  try {
+    if (!silent) await adena.AddEstablish('Uhodl');
+    const a = await adena.GetAccount();
+    if (!a || a.status !== 'success' || !a.data || !a.data.address) { if (!silent) toast('Unlock Adena and try again', 'err'); return false; }
+    if (!silent) await ensureNetwork(a.data.chainId);
+    S.addr = a.data.address;
+    try { localStorage.setItem('uhodl-connected', '1'); } catch {}
+    await loadAccount();
+    route();
+    return true;
+  } catch (e) { if (!silent) toast(e.message || 'Could not connect', 'err'); return false; }
+}
+function disconnect() {
+  S.addr = null; S.bal = null; S.mine = [];
+  try { localStorage.removeItem('uhodl-connected'); } catch {}
+  drawWallet(); route();
+}
+async function loadAccount() {
+  if (!S.addr) return;
+  const [bal, mine] = await Promise.all([balanceOf(S.addr), view('json/saver/' + S.addr).catch(() => ({ goals: [] }))]);
+  S.bal = bal; S.mine = mine.goals || [];
+  drawWallet();
+}
+function drawWallet() {
+  const w = $('wallet');
+  if (!S.addr) { w.innerHTML = '<button class="primary" id="cbtn">Connect wallet</button>'; return; }
+  w.innerHTML = `<div class="acct"><span class="addr">${esc(short(S.addr))}</span><span class="bal">${S.bal == null ? '' : esc(gnot(S.bal, 1))}</span><button id="dbtn" aria-label="Disconnect wallet">Disconnect</button></div>`;
+}
+async function tx(func, args, sendU, label) {
+  if (!S.addr && !(await connect())) return false;
+  const t = toast(label + '… confirm in Adena', 'wait');
+  try {
+    const r = await adena.DoContract({
+      messages: [{ type: '/vm.m_call', value: { caller: S.addr, send: sendU ? Math.round(sendU) + 'ugnot' : '', pkg_path: CFG.pkg, func, args: args.map(String) } }],
+      memo: 'Uhodl',
+      networkInfo: { chainId: CFG.chainId, rpcUrl: CFG.rpc }
+    });
+    t.remove();
+    if (!r || r.status !== 'success') throw new Error(cleanErr(r && r.message) || 'Transaction was not sent');
+    toast(label + ' done ✓', 'ok');
+    await refreshAfterTx();
+    return true;
+  } catch (e) { t.remove(); toast(cleanErr(e.message) || 'Transaction failed', 'err'); return false; }
+}
+function cleanErr(m) {
+  if (!m) return m;
+  const known = ['still locked', 'only the owner', 'minimum deposit', 'already unlocked', 'closed', 'lock has ended', 'give your goal a name', 'too long', 'target must be', 'lock must be', 'insufficient'];
+  const k = known.find(x => m.toLowerCase().includes(x));
+  return k ? m.slice(Math.max(0, m.toLowerCase().indexOf(k)), m.toLowerCase().indexOf(k) + 160).split('\n')[0] : m.split('\n')[0].slice(0, 160);
+}
+async function refreshAfterTx() {
+  await new Promise(r => setTimeout(r, 2500));
+  await Promise.all([loadStats(), loadAccount()]);
+  route();
+}
+
+// ---------- data ----------
+async function loadStats() {
+  try {
+    const [st, lt] = await Promise.all([view('json/stats'), view('json/latest')]);
+    S.stats = st; S.latest = lt.goals || []; S.missing = false;
+    S.offset = st.now - Math.floor(Date.now() / 1000);
+  } catch (e) {
+    S.missing = /not found|invalid|unknown/i.test(e.message);
+    if (!S.stats) S.stats = null;
+  }
+}
+
+// ---------- pictures ----------
+function ring(p, size = 64, stroke = 8, col = 'var(--green)') {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - p / 100);
+  return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`;
+}
+function miniRing(g) {
+  const [k] = state(g);
+  const col = k === 'broken' ? 'var(--red)' : k === 'unlocked' ? 'var(--gold)' : 'var(--green)';
+  return `<div style="position:relative">${ring(k === 'kept' ? 100 : pct(g), 64, 8, col)}<span style="position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px">${k === 'kept' ? '✓' : pct(g) + '%'}</span></div>`;
+}
+function jar(level) {
+  // level 0..1: how full the jar looks
+  const top = 120, bottom = 360, h = (bottom - top) * Math.max(.06, Math.min(1, level));
+  let coins = '';
+  for (let i = 0; i < 9; i++) {
+    const y = bottom - 14 - i * 24;
+    if (y < bottom - h) break;
+    coins += `<ellipse cx="${200 + (i % 2 ? 22 : -18)}" cy="${y}" rx="44" ry="11" fill="#f2b400" stroke="#c98f00" stroke-width="2"/><ellipse cx="${200 + (i % 2 ? -40 : 34)}" cy="${y - 6}" rx="38" ry="10" fill="#ffcc33" stroke="#c98f00" stroke-width="2"/>`;
+  }
+  return `<svg viewBox="0 0 400 400" role="img" aria-label="A savings jar">
+  <ellipse cx="200" cy="378" rx="130" ry="14" fill="currentColor" opacity=".08"/>
+  <path d="M112 118 Q100 130 100 160 V330 Q100 372 142 372 H258 Q300 372 300 330 V160 Q300 130 288 118 Z" fill="var(--green2)" stroke="var(--green)" stroke-width="4"/>
+  <clipPath id="jc"><path d="M114 122 Q104 134 104 160 V330 Q104 368 142 368 H258 Q296 368 296 330 V160 Q296 134 286 122 Z"/></clipPath>
+  <g clip-path="url(#jc)" id="coins">${coins}</g>
+  <path d="M128 150 V320" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".45"/>
+  <rect x="104" y="92" width="192" height="32" rx="10" fill="var(--green)"/>
+  <g transform="translate(200 108)">
+   <path d="M-26 6 V-22 a26 26 0 0 1 52 0 V6" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>
+   <rect x="-40" y="2" width="80" height="64" rx="14" fill="var(--ink)"/>
+   <circle cx="0" cy="28" r="9" fill="#f2b400"/><rect x="-4" y="30" width="8" height="18" rx="4" fill="#f2b400"/>
+  </g></svg>`;
+}
+
+// ---------- views ----------
+function goalRow(g) {
+  const [k, label] = state(g);
+  const sub = g.status === 'active' ? (k === 'unlocked' ? 'Ready to withdraw' : left(g.unlockAt - nowChain())) + (g.streak > 1 ? ` · 🔥 ${g.streak}` : '') : (g.status === 'kept' ? 'Withdrawn ' + date(g.closedAt) : 'Broken ' + date(g.closedAt));
+  const amt = g.status === 'active' ? gnot(g.balance) : gnot(g.paidOut + g.bonus);
+  return `<a class="goal" href="#goal-${g.id}">${miniRing(g)}<div><div class="nm">${esc(g.name)}</div><div class="sub">${esc(sub)}</div></div><div class="amt">${esc(amt)}<small>of ${esc(gnot(g.target, 0))} · <span class="pill ${k}">${label}</span></small></div></a>`;
+}
+
+function home() {
+  const st = S.stats;
+  const totalLocked = st ? st.totalLocked : 0;
+  const level = st ? Math.min(1, .15 + Math.log10(1 + totalLocked / U) / 3) : .2;
+  const missing = S.missing ? `<div class="banner">The Uhodl contract (v2) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v2</code>, then refresh.</div>` : '';
+  const mine = !S.addr
+    ? `<div class="empty"><b>Connect your wallet to see your goals</b>Uhodl uses the Adena wallet on the Onyx testnet.<div style="margin-top:14px"><button class="primary" data-act="connect">Connect wallet</button></div></div>`
+    : S.mine.length ? `<div class="goals">${S.mine.map(goalRow).join('')}</div>`
+    : `<div class="empty"><b>No goals yet</b>Start your first one on the left.</div>`;
+  return `
+<section class="band"><div class="wrap">
+ <div class="hero">
+  <div>
+   <h1>Save it. Lock it. Hodl it.</h1>
+   <p class="lead">Set a savings goal, lock your GNOT until a date, and add to it whenever you like. No one can take it out early, not even you.</p>
+   <div class="row"><a class="btn primary" href="#start">Start a goal</a><a class="btn ghost" href="#how">How it works</a></div>
+   ${missing}
+  </div>
+  <div class="jar">${jar(level)}</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b>${st ? esc(gnot(st.totalLocked, 1)) : '–'}</b><span>Locked right now</span></div>
+  <div class="stat"><b>${st ? st.activeGoals : '–'}</b><span>Goals saving</span></div>
+  <div class="stat"><b>${st ? esc(gnot(st.pool, 2)) : '–'}</b><span>Community pool</span></div>
+  <div class="stat"><b>${st ? st.kept + ' / ' + st.broken : '–'}</b><span>Locks kept / broken</span></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+ <div class="card" id="start">${startForm()}</div>
+ <div class="card" id="mine"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Your goals</h2>${S.addr && S.mine.length ? `<span class="mute small">${S.mine.filter(g => g.status === 'active').length} active</span>` : ''}</div>${mine}</div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+ <h2 style="margin-bottom:14px">Savers on Uhodl</h2>
+ ${S.latest.length ? `<div class="feed">${S.latest.map(goalRow).join('')}</div>` : `<div class="empty"><b>Be the first saver</b>New goals show up here.</div>`}
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+ <h2 style="margin-bottom:16px">How it works</h2>
+ <div class="steps">
+  <div class="step"><div class="n">1</div><h3>Set a goal</h3><p>Name it, pick a target and how long to lock it.</p></div>
+  <div class="step"><div class="n">2</div><h3>Save any time</h3><p>Top up whenever you can. Save on consecutive days to grow a 🔥 streak. Friends can gift too.</p></div>
+  <div class="step"><div class="n">3</div><h3>Collect when it unlocks</h3><p>Withdraw everything you saved, plus a share of the community pool.</p></div>
+  <div class="step br"><div class="n">!</div><h3>Can't wait?</h3><p>Break the lock and get 90% back. The other 10% goes to the savers who kept their locks.</p></div>
+ </div>
+ <p class="mute small" style="margin-top:16px">The rules live in a Gno.land smart contract, so they apply the same to everyone and nobody can change them. <a href="/project.html">Read how it works under the hood →</a></p>
+</div></section>`;
+}
+
+let form = { name: '', target: '', days: 30, first: '' };
+function startForm() {
+  const unlock = date(nowChain() + (Number(form.days) || 0) * 86400);
+  return `<h2>Start a goal</h2><p class="mute">What are you saving for?</p>
+ <form id="gform" novalidate>
+  <div class="field"><label for="fname">Goal name</label><input id="fname" type="text" maxlength="48" placeholder="New laptop" value="${esc(form.name)}" autocomplete="off"></div>
+  <div class="field"><label for="ftarget">Target (GNOT)</label><input id="ftarget" type="number" min="1" step="1" inputmode="numeric" placeholder="50" value="${esc(form.target)}"></div>
+  <div class="field"><label>Lock it for</label><div class="row" id="dchips">${[7, 30, 90, 180, 365].map(d => `<button type="button" class="chip${Number(form.days) === d ? ' on' : ''}" data-days="${d}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
+   <div class="row" style="margin-top:8px"><input id="fdays" type="number" min="1" max="3650" inputmode="numeric" value="${esc(form.days)}" style="max-width:120px" aria-label="Lock days"><span class="mute small">days · unlocks <b id="funlock">${esc(unlock)}</b></span></div></div>
+  <div class="field"><label for="ffirst">First deposit (GNOT, optional)</label><input id="ffirst" type="number" min="0" step="0.1" inputmode="decimal" placeholder="5" value="${esc(form.first)}"><div class="hint">Minimum deposit 0.1 GNOT. You can add more any time.</div></div>
+  <button class="primary big" type="submit">🔒 Lock it in</button>
+ </form>`;
+}
+
+function goalPage(g) {
+  const [k, label] = state(g);
+  const now = nowChain(), mineG = S.addr && S.addr === g.owner;
+  const p = pct(g);
+  const col = k === 'broken' ? 'var(--red)' : k === 'unlocked' ? 'var(--gold)' : 'var(--green)';
+  let side = '';
+  if (g.status === 'active' && k === 'locked') {
+    side += `<div class="act"><h3>${mineG ? 'Add to your savings' : 'Gift to this goal'}</h3><p class="mute small">${mineG ? 'Every deposit stays locked until ' + esc(date(g.unlockAt)) + '.' : 'Your gift goes to ' + esc(short(g.owner)) + ' when the lock ends.'}</p>
+     <div class="row" style="margin-bottom:10px">${[1, 5, 10, 25].map(a => `<button class="chip" data-amt="${a}">${a} GNOT</button>`).join('')}</div>
+     <div class="row"><input id="damt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Amount in GNOT" style="flex:1;min-width:140px"><button class="primary" data-act="deposit">${mineG ? 'Save' : 'Send gift'}</button></div></div>`;
+    side += `<div class="act"><h3>Share</h3><p class="mute small">Friends and family can gift into this goal from this link.</p><button class="ghost" data-act="share">Copy goal link</button></div>`;
+    if (mineG) {
+      const pen = Math.floor(g.balance * (S.stats ? S.stats.penaltyBps : 1000) / 10000);
+      side += `<div class="act"><h3>Lock it longer</h3><div class="row">${[7, 30, 90].map(d => `<button class="chip" data-extend="${d}">+${d} days</button>`).join('')}</div></div>
+       <div class="act"><h3>Need it now?</h3><p class="mute small">Breaking the lock returns ${esc(gnot(g.balance - pen))} and gives ${esc(gnot(pen))} to the savers who kept theirs.</p><button class="danger" data-act="break">Break the lock early</button></div>`;
+    }
+  } else if (g.status === 'active') {
+    side += mineG
+      ? `<div class="act"><h3>🎉 Your lock has ended</h3><p class="mute">You kept your promise. Collect everything, plus your pool bonus.</p><button class="primary big" data-act="withdraw">Withdraw ${esc(gnot(g.balance + g.pendingBonus))}</button></div>`
+      : `<div class="act"><div class="note">This goal has unlocked. Only its owner can withdraw it.</div></div>`;
+  } else {
+    side += g.status === 'kept'
+      ? `<div class="act"><h3>✅ Lock kept</h3><div class="sum"><div><span>Saved and withdrawn</span><b>${esc(gnot(g.paidOut))}</b></div><div><span>Pool bonus</span><b>${esc(gnot(g.bonus))}</b></div><div><span>Closed</span><b>${esc(date(g.closedAt))}</b></div></div></div>`
+      : `<div class="act"><h3>💔 Lock broken early</h3><div class="sum"><div><span>Paid back</span><b>${esc(gnot(g.paidOut))}</b></div><div><span>Given to the pool</span><b>${esc(gnot(g.penalty + g.forfeit))}</b></div><div><span>Closed</span><b>${esc(date(g.closedAt))}</b></div></div></div>`;
+  }
+  const countdown = g.status === 'active' && k === 'locked'
+    ? `<div class="count" id="count"></div>` : '';
+  return `<section class="band"><div class="wrap">
+ <a class="back" href="#">← All goals</a>
+ <div class="gtop">
+  <div class="card">
+   <div class="row" style="justify-content:space-between"><span class="pill ${k}">${label}</span><span class="mute small">Goal #${g.id} · by ${mineG ? 'you' : esc(short(g.owner))}</span></div>
+   <h1 style="font-size:clamp(28px,4vw,40px);margin:12px 0 4px">${esc(g.name)}</h1>
+   <div class="ringbox">${ring(g.status === 'kept' ? 100 : p, 220, 18, col)}<div class="ringtxt"><b>${esc(gnot(g.status === 'active' ? g.balance : g.paidOut + g.bonus))}</b><span>of ${esc(gnot(g.target, 0))} · ${g.status === 'kept' ? 'done' : p + '%'}</span></div></div>
+   ${p >= 100 && g.status === 'active' ? '<div class="note" style="text-align:center">🎯 Target reached! Keep holding until the unlock date.</div>' : ''}
+   ${countdown}
+   <div class="facts">
+    <div><span>Unlocks</span><b>${esc(date(g.unlockAt))}</b></div>
+    <div><span>Started</span><b>${esc(date(g.createdAt))}</b></div>
+    <div><span>Streak</span><b>🔥 ${plural(g.streak, 'day')}</b></div>
+    <div><span>Deposits</span><b>${g.deposits}${g.gifts ? ' + ' + plural(g.gifts, 'gift') : ''}</b></div>
+    ${g.status === 'active' ? `<div><span>Pool bonus earned</span><b>${esc(gnot(g.pendingBonus))}</b></div><div><span>Best streak</span><b>${plural(g.bestStreak, 'day')}</b></div>` : ''}
+   </div>
+  </div>
+  <div class="card">${side}</div>
+ </div>
+</div></section>`;
+}
+
+function tick() {
+  const el = $('count'); if (!el || !S.goal) return;
+  let s = Math.max(0, S.goal.unlockAt - nowChain());
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  el.innerHTML = `<div><b>${d}</b><span>days</span></div><div><b>${h}</b><span>hours</span></div><div><b>${m}</b><span>minutes</span></div>`;
+  if (s === 0) route();
+}
+
+// ---------- router ----------
+async function route() {
+  clearInterval(S.timer);
+  const h = location.hash.slice(1);
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (h.startsWith('goal-') ? '' : h || 'home')));
+  const m = /^goal-(\d+)$/.exec(h);
+  if (m) {
+    try {
+      const g = await view('json/goal/' + m[1]);
+      S.goal = g;
+      $('app').innerHTML = goalPage(g);
+      tick(); S.timer = setInterval(tick, 15000);
+    } catch (e) {
+      $('app').innerHTML = `<section class="band"><div class="wrap"><a class="back" href="#">← All goals</a><div class="empty"><b>Goal not found</b>${esc(e.message)}</div></div></section>`;
+    }
+    window.scrollTo(0, 0);
+    return;
+  }
+  S.goal = null;
+  $('app').innerHTML = home();
+  if (h === 'mine' || h === 'how' || h === 'start') { const el = $(h); if (el) el.scrollIntoView(); }
+}
+
+// ---------- actions ----------
+function toast(msg, kind) {
+  const t = document.createElement('div');
+  t.className = 't' + (kind === 'err' ? ' err' : kind === 'ok' ? ' ok' : '');
+  t.innerHTML = (kind === 'wait' ? '<span class="spin"></span>' : '') + '<span></span>';
+  t.lastChild.textContent = msg;
+  $('toast').appendChild(t);
+  if (kind !== 'wait') setTimeout(() => t.remove(), kind === 'err' ? 7000 : 4000);
+  return t;
+}
+function openModal(html) { $('mbox').innerHTML = html; $('modal').classList.add('open'); const f = $('mbox').querySelector('button,input'); if (f) f.focus(); }
+function closeModal() { $('modal').classList.remove('open'); }
+function installModal() {
+  openModal(`<h3>Install the Adena wallet</h3><p class="mute">Uhodl uses Adena, the wallet for Gno.land. Install it, create or import a wallet, then come back and connect.</p>
+  <ol class="mute" style="padding-left:20px"><li>Get Adena at <a href="https://adena.app" target="_blank" rel="noopener">adena.app</a></li><li>Get free test GNOT at <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a> (choose Onyx)</li><li>Refresh this page and click Connect</li></ol>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-act="close">Close</button></div>`);
+}
+function breakModal(g) {
+  const pen = Math.floor(g.balance * (S.stats ? S.stats.penaltyBps : 1000) / 10000);
+  openModal(`<h3>Break the lock on “${esc(g.name)}”?</h3><p class="mute">This can't be undone.</p>
+  <div class="sum"><div><span>You get back now</span><b>${esc(gnot(g.balance - pen))}</b></div><div><span>Penalty to the pool (10%)</span><b style="color:var(--red)">−${esc(gnot(pen))}</b></div>${g.pendingBonus > 0 ? `<div><span>Pool bonus you give up</span><b style="color:var(--red)">−${esc(gnot(g.pendingBonus))}</b></div>` : ''}<div><span>If you wait until ${esc(date(g.unlockAt))}</span><b style="color:var(--green)">${esc(gnot(g.balance + g.pendingBonus))}</b></div></div>
+  <label class="check"><input type="checkbox" id="agree"> I understand I lose ${esc(gnot(pen + g.pendingBonus))}.</label>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="close">Keep holding</button><button class="danger-solid" id="dobreak" disabled>Break the lock</button></div>`);
+}
 
 document.addEventListener('click', async e => {
- const b = e.target.closest('button[data-copy]'); if (!b) return;
- const el = document.getElementById(b.dataset.copy);
- try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
- catch { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected: press Ctrl+C'; }
- setTimeout(() => b.textContent = 'Copy', 2000);
+  const b = e.target.closest('button,[data-act]'); if (!b) return;
+  if (b.id === 'cbtn') return connect();
+  if (b.id === 'dbtn') return disconnect();
+  const a = b.dataset.act;
+  if (a === 'connect') return connect();
+  if (a === 'close') return closeModal();
+  if (b.dataset.days) { form.days = Number(b.dataset.days); $('fdays').value = form.days; syncForm(); document.querySelectorAll('#dchips .chip').forEach(c => c.classList.toggle('on', c === b)); return; }
+  if (b.dataset.amt) { $('damt').value = b.dataset.amt; $('damt').focus(); return; }
+  const g = S.goal;
+  if (b.dataset.extend && g) return tx('ExtendLock', [g.id, b.dataset.extend], 0, `Extending by ${b.dataset.extend} days`);
+  if (a === 'deposit' && g) {
+    const v = Number($('damt').value);
+    if (!(v >= 0.1)) { toast('Enter at least 0.1 GNOT', 'err'); $('damt').focus(); return; }
+    return tx('Deposit', [g.id], v * U, `Saving ${gnot(v * U)}`);
+  }
+  if (a === 'withdraw' && g) return tx('Withdraw', [g.id], 0, 'Withdrawing');
+  if (a === 'break' && g) return breakModal(g);
+  if (b.id === 'dobreak' && g) { closeModal(); return tx('BreakEarly', [g.id], 0, 'Breaking the lock'); }
+  if (a === 'share' && g) {
+    const url = location.origin + location.pathname + '#goal-' + g.id;
+    try { await navigator.clipboard.writeText(url); toast('Link copied', 'ok'); } catch { prompt('Copy this link', url); }
+  }
 });
+document.addEventListener('change', e => { if (e.target.id === 'agree') $('dobreak').disabled = !e.target.checked; });
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'fname') form.name = e.target.value;
+  if (id === 'ftarget') form.target = e.target.value;
+  if (id === 'ffirst') form.first = e.target.value;
+  if (id === 'fdays') { form.days = e.target.value; document.querySelectorAll('#dchips .chip').forEach(c => c.classList.toggle('on', Number(c.dataset.days) === Number(form.days))); syncForm(); }
+});
+function syncForm() { const u = $('funlock'); if (u) u.textContent = date(nowChain() + (Number(form.days) || 0) * 86400); }
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'gform') return;
+  e.preventDefault();
+  const name = form.name.trim(), target = Math.floor(Number(form.target)), days = Math.floor(Number(form.days)), first = Number(form.first || 0);
+  if (!name) return toast('Give your goal a name', 'err');
+  if (!(target >= 1)) return toast('Set a target of at least 1 GNOT', 'err');
+  if (!(days >= 1 && days <= 3650)) return toast('Lock between 1 and 3650 days', 'err');
+  if (first && first < 0.1) return toast('The first deposit must be at least 0.1 GNOT', 'err');
+  const ok = await tx('CreateGoal', [name, target, days], first * U, `Creating “${name}”`);
+  if (ok) {
+    form = { name: '', target: '', days: 30, first: '' };
+    const newest = S.mine.find(g => g.name === name && g.status === 'active');
+    if (newest) location.hash = 'goal-' + newest.id; else route();
+  }
+});
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('hashchange', route);
 
-const s = document.getElementById('plate');
-const draw = () => {
- const W = s.clientWidth, H = s.clientHeight, narrow = W < 520;
- const cx = W * (narrow ? .5 : .42), bw = Math.min(W * (narrow ? .62 : .5), 300), bh = bw * .78;
- const top = H * .36, bx = cx - bw / 2, sr = bw * .28, pct = .39;
- const red = 'var(--red)', blue = 'var(--blue)', ink = 'var(--ink)', mute = 'var(--mute)';
- const fillH = (bh - 28) * pct;
- let o = `<defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${red}" stop-opacity=".14"/><stop offset="1" stop-color="${red}" stop-opacity=".04"/></linearGradient></defs>`;
- o += `<ellipse cx="${cx}" cy="${top + bh + 18}" rx="${bw * .55}" ry="10" fill="${ink}" opacity=".07"/>`;
- o += `<path d="M${cx - sr} ${top} V${top - sr * .9} A${sr} ${sr} 0 0 1 ${cx + sr} ${top - sr * .9} V${top}" fill="none" stroke="${red}" stroke-width="${Math.max(10, bw * .07)}" stroke-linecap="round"/>`;
- o += `<rect x="${bx}" y="${top}" width="${bw}" height="${bh}" rx="18" fill="url(#body)" stroke="${red}" stroke-width="3"/>`;
- o += `<rect x="${bx + 14}" y="${top + bh - 14 - fillH}" width="${bw - 28}" height="${fillH}" rx="8" fill="${blue}" opacity=".85"/>`;
- o += `<line x1="${bx + 14}" y1="${top + bh - 14 - (bh - 28)}" x2="${bx + bw - 14}" y2="${top + bh - 14 - (bh - 28)}" stroke="${blue}" stroke-dasharray="4 5" stroke-width="1.5"/>`;
- o += `<circle cx="${cx}" cy="${top + bh * .38}" r="${bw * .07}" fill="${red}"/><rect x="${cx - bw * .025}" y="${top + bh * .38}" width="${bw * .05}" height="${bh * .2}" rx="3" fill="${red}"/>`;
- const fs = narrow ? 13 : 15;
- const lab = (y, x2, t1, t2) => narrow ? '' : `<line x1="${bx + bw + 6}" y1="${y}" x2="${x2 - 8}" y2="${y}" stroke="${mute}" stroke-width="1"/><circle cx="${bx + bw + 6}" cy="${y}" r="3" fill="${ink}"/><text x="${x2}" y="${y - 4}" font-size="${fs}" font-weight="600" fill="${ink}">${t1}</text><text x="${x2}" y="${y + 15}" font-size="${fs - 1}" fill="${mute}">${t2}</text>`;
- const lx = Math.min(bx + bw + 40, W - 150);
- o += lab(top - sr * .6, lx, 'Unlocks in 89 days', 'shackle stays shut till then');
- o += lab(top + 14, lx, 'Target 50 GNOT', 'the dashed line');
- o += lab(top + bh - 14 - fillH / 2, lx, '19.5 GNOT saved', '39%, 2-day streak');
- if (narrow) o += `<text x="${cx}" y="${top + bh + 46}" text-anchor="middle" font-size="14" fill="${mute}">19.5 of 50 GNOT · unlocks in 89 days</text>`;
- s.setAttribute('viewBox', `0 0 ${W} ${H}`);
- s.innerHTML = `<g font-family="Literata, Georgia, serif">${o}</g>`;
-};
-const ro = new ResizeObserver(draw); ro.observe(s);
+// ---------- start ----------
+(async () => {
+  drawWallet();
+  await loadStats();
+  route();
+  let auto = false;
+  try { auto = localStorage.getItem('uhodl-connected') === '1'; } catch {}
+  // Adena injects itself shortly after load.
+  setTimeout(async () => {
+    if (auto && hasAdena()) await connect(true);
+    if (hasAdena() && typeof adena.On === 'function') {
+      try { adena.On('changedAccount', () => S.addr && connect(true)); adena.On('changedNetwork', () => S.addr && connect(true)); } catch {}
+    }
+  }, 600);
+  setInterval(async () => { const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName); if (!document.hidden && !S.goal && !typing && !$('modal').classList.contains('open')) { await loadStats(); if (S.addr) await loadAccount(); route(); } }, 60000);
+})();
 }
 </script>
 </body>

@@ -365,6 +365,26 @@ func TestRender(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(hodl.Render("goal/424242"), "Not found"))
 }
 
+func TestJSON(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	send(3 * gnot)
+	id := hodl.CreateGoal(cross(cur), `Say "hi" <b>`, 10, 7)
+	sid := strconv.FormatUint(id, 10)
+
+	g := hodl.Render("json/goal/" + sid)
+	uassert.True(t, strings.Contains(g, `"id":`+sid+`,`), g)
+	uassert.True(t, strings.Contains(g, `"name":"Say \"hi\" \u003cb\u003e"`), g)
+	uassert.True(t, strings.Contains(g, `"balance":3000000`), g)
+	uassert.True(t, strings.Contains(g, `"status":"active"`), g)
+
+	s := hodl.Render("json/stats")
+	uassert.True(t, strings.HasPrefix(s, `{"now":`) && strings.Contains(s, `"penaltyBps":1000`), s)
+	uassert.True(t, strings.Contains(hodl.Render("json/saver/"+alice.String()), `"owner":"`+alice.String()+`"`))
+	uassert.True(t, strings.HasPrefix(hodl.Render("json/latest"), `{"goals":[{"id":`+sid))
+	uassert.Equal(t, `{"error":"not found"}`, hodl.Render("json/goal/999999"))
+	uassert.Equal(t, `{"goals":[]}`, hodl.Render("json/saver/"+eve.String()))
+}
+
 // Runs last. Coin balances reset between tests while realm state persists,
 // so this checks solvency on deltas: across a busy scenario with odd amounts,
 // coins received minus coins paid must cover the growth of what is owed.

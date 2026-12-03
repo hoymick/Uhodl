@@ -8,7 +8,8 @@ Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
 - **Realm:** `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1` on Onyx (`onyx-1`), deployed in tx `sjiI0n7Xy05YY59rEfUByprGHfep1vDBuu9FThKeUqE=` at block 1603469
 - **Live app:** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1
-- **Project page:** https://uhodl.pages.dev
+- **Web app:** https://uhodl.pages.dev (connect with the Adena wallet)
+- **Project page:** https://uhodl.pages.dev/project.html
 - **Demo video:** *link*
 
 ---
@@ -56,6 +57,16 @@ gnokey maketx call -pkgpath $REALM -func Withdraw -args 1 \
   -gas-fee 10000ugnot -gas-wanted 10000000 $NET mykey
 ```
 
+## Web app
+
+`site/index.html` is the Uhodl web app at https://uhodl.pages.dev: one static page with no server and no build step.
+
+- **Reads** go straight to the Onyx RPC (`abci_query` on `vm/qrender`) and use the realm's JSON views.
+- **Writes** go through the [Adena](https://adena.app) wallet (`DoContract` with `/vm.m_call`). The app never sees a private key.
+- Start a goal, save or gift with one-tap amounts, extend a lock, break it (with a confirmation that shows exactly what you lose), and withdraw. There's a live countdown and progress ring on every goal.
+
+The app talks to the realm at `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v2`. Change `CFG.pkg` at the top of the script to point it at your own deployment.
+
 ## Pages
 
 Every page is rendered by the realm itself in gnoweb, with no frontend and no server.
@@ -65,6 +76,7 @@ Every page is rendered by the realm itself in gnoweb, with no frontend and no se
 | `/` | Total locked, active goals, community pool, locks kept and broken, latest goals |
 | `:goal/<id>` | Progress bar, unlock countdown, streak, gifts, pool bonus earned, and buttons to save, extend, withdraw or break |
 | `:saver/<address>` | All goals of one saver |
+| `:json/stats`, `:json/latest`, `:json/goal/<id>`, `:json/saver/<address>` | JSON for web frontends (amounts in ugnot, times in unix seconds) |
 
 ## Functions
 
@@ -104,14 +116,14 @@ bonus(g)   = g.balance × acc / 10⁹ − g.debt      (computed when needed)
 
 ## Tests
 
-17 tests, all passing on Gno v1.8.1:
+18 tests, all passing on Gno v1.8.1:
 
 ```sh
 cd realm
 gno test -v .
 ```
 
-They cover the happy path, owner-only actions, gifts, streaks, penalty sharing in proportion to balance, forfeited bonuses, no early withdrawal and no double withdrawal, lock extension, input validation, rejection of foreign denoms and of realm callers, rendering and escaping, and solvency.
+They cover the happy path, owner-only actions, gifts, streaks, penalty sharing in proportion to balance, forfeited bonuses, no early withdrawal and no double withdrawal, lock extension, input validation, rejection of foreign denoms and of realm callers, rendering and escaping, the JSON views, and solvency.
 
 ## Deploy your own
 
