@@ -2,6 +2,8 @@
 
 **Lock your GNOT in a realm. Hodl till it's time.**
 
+Uhodl is a savings app on Gno.land, in the spirit of locked savings apps like PiggyVest's Safelock: lock GNOT in a **30, 60 or 90-day plan** and earn a **fixed 2%, 5% or 8% return**, or save toward goals of your own.
+
 Uhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date, and save into it whenever you like. The realm holds the coins, and nobody can take them out early, not even you. If you really can't wait, you can break the lock, but 10% of your savings goes to the people who kept theirs.
 
 Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
@@ -63,7 +65,8 @@ gnokey maketx call -pkgpath $REALM -func Withdraw -args 1 \
 
 - **Reads** go straight to the Onyx RPC (`abci_query` on `vm/qrender`) and use the realm's JSON views.
 - **Writes** go through the [Adena](https://adena.app) wallet (`DoContract` with `/vm.m_call`). The app never sees a private key.
-- Start a goal, save or gift with one-tap amounts, extend a lock, break it (with a confirmation that shows exactly what you lose), and withdraw. There's a live countdown and progress ring on every goal.
+- Start a 30/60/90-day plan with a live "you'll get back" preview, or a free goal; save or gift with one-tap amounts; add to the reward pool; break early with a confirmation that shows exactly what you lose; withdraw at the end.
+- Claymorphism design with light and night modes and a bottom tab bar on phones. Every number on screen comes from the contract.
 
 The app talks to the realm at `gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v2`. Change `CFG.pkg` at the top of the script to point it at your own deployment.
 
@@ -91,6 +94,27 @@ Every page is rendered by the realm itself in gnoweb, with no frontend and no se
 
 Limits: minimum deposit 0.1 GNOT; locks from 1 to 3,650 days; names up to 48 characters.
 
+## Savings plans and the reward pool
+
+| Plan | Return for the whole term | 100 GNOT becomes |
+|---|---|---|
+| 30 days | 2% | 102 GNOT |
+| 60 days | 5% | 105 GNOT |
+| 90 days | 8% | 108 GNOT |
+
+Returns are paid from a **reward pool funded in advance** (`FundRewards`, open to anyone). When a saver deposits into a plan, their return is **reserved from the pool at that moment**, so every return Uhodl promises is already held by the realm. If the pool can't cover a deposit, the deposit is refused rather than over-promised. Top-ups earn the plan rate for the days left.
+
+- **Kept to the end:** savings + reserved return + share of the community (penalty) pool.
+- **Broken early:** 90% of savings back; the reserved return goes back to the reward pool and the 10% penalty goes to savers who held on.
+- **Admin** (the deploying address) can `SetPlanRates` (capped at 30%, only for new deposits), `PausePlans`, `WithdrawRewards` (only coins nobody was promised) and `TransferAdmin`. The admin can never touch savers' balances or reserved returns.
+
+| Function | Who | What it does |
+|---|---|---|
+| `StartPlan(name, days)` | anyone | Opens a 30/60/90-day plan with the attached ugnot and reserves its return. |
+| `FundRewards()` | anyone | Adds the attached ugnot to the reward pool. |
+| `SetPlanRates(r30, r60, r90)`, `PausePlans(bool)`, `WithdrawRewards(amount)`, `TransferAdmin(addr)` | admin | Pool controls, limited as above. |
+| `PlanRate(days)`, `MaxPlanDeposit(days)`, `RewardPool()`, `RewardReserved()`, `Admin()` | anyone | Read-only views. |
+
 ## How the community pool is shared
 
 Penalties are shared among active savers **in proportion to their locked balance at the moment the penalty arrives**. The realm uses a reward-per-share accumulator, so a penalty costs the same gas whether there are 2 savers or 20,000:
@@ -116,14 +140,14 @@ bonus(g)   = g.balance × acc / 10⁹ − g.debt      (computed when needed)
 
 ## Tests
 
-18 tests, all passing on Gno v1.8.1:
+28 tests, all passing on Gno v1.8.1:
 
 ```sh
 cd realm
 gno test -v .
 ```
 
-They cover the happy path, owner-only actions, gifts, streaks, penalty sharing in proportion to balance, forfeited bonuses, no early withdrawal and no double withdrawal, lock extension, input validation, rejection of foreign denoms and of realm callers, rendering and escaping, the JSON views, and solvency.
+They cover the happy path, owner-only actions, gifts, streaks, penalty sharing in proportion to balance, forfeited bonuses, no early withdrawal and no double withdrawal, lock extension, input validation, rejection of foreign denoms and of realm callers, rendering and escaping, the JSON views, savings plans (returns paid at maturity, forfeited when broken, reservation refusing over-promises, pro-rata top-ups, fixed terms), limited admin controls, and solvency including the reward pool.
 
 ## Deploy your own
 

@@ -4,251 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Uhodl · Save it. Lock it. Hodl it.</title>
-<meta name="description" content="Uhodl is a savings vault on Gno.land. Set a goal, lock your GNOT until a date, and save whenever you like.">
+<meta name="description" content="Uhodl is a savings app on Gno.land. Lock GNOT in a 30, 60 or 90-day plan and earn a fixed return, or save toward your own goals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("uhodl-theme");document.documentElement.dataset.theme=t||"light"}catch(e){}</script>
 <style>
-/* VOICE: a premium savings dashboard: calm, glassy, confident numbers
-   IDEA: a vault control room: frosted glass panels over a soft lavender sky, one dark "vault monitor"
-   PICTURE: the vault monitor: a glowing ring and live countdown for your next unlock; rings on every goal card
-   COLOUR and TYPE: lavender sky, ink navy glass sidebar, periwinkle accent, mint glow, gold for unlocked, rose for broken; Plus Jakarta Sans + Instrument Serif italic accent
-   LAYOUT: floating glass sidebar (collapsible) + top bar; welcome + stats + monitor; goals at a glance; goal page with ring, monitor and actions */
+/* VOICE: friendly, solid savings app; plain words, real numbers only
+   IDEA: soft clay objects you could pick up: every card, button and coin is a puffy moulded shape
+   PICTURE: a clay padlock on a stack of clay coins on the balance card; plan cards as coloured clay tablets
+   COLOUR and TYPE: powder ground, blueberry brand, pastel clay tablets (mint, peach, butter, lilac), coral only for breaking; Nunito
+   LAYOUT: top bar (bottom tab bar on phones); balance card; three plan tablets; your savings beside vault numbers; community */
 :root{color-scheme:light;
---sky1:#eef0fb;--sky2:#f6f3ff;--blob1:#c7cdff;--blob2:#e5d6ff;--blob3:#d3ecff;
---glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.82);--edge:rgba(255,255,255,.85);--line:rgba(20,24,58,.08);
---ink:#141833;--mute:#6b7090;--accent:#5b6cff;--accent2:#8a7dff;--chip:rgba(91,108,255,.10);
---mint:#2fe0a8;--gold:#f4b400;--rose:#ff5d73;--navy:#141a3a;--navy2:#1d2552;
---shadow:0 10px 40px rgba(40,50,120,.10),0 2px 6px rgba(40,50,120,.05)}
+--bg:#e9eef7;--surface:#f6f8fc;--ink:#1d2140;--mute:#646b8c;--line:rgba(29,33,64,.08);
+--brand:#4a4fe0;--brand2:#3a3ec8;--mint:#c8efdc;--mintink:#13865a;--peach:#ffdcc9;--peachink:#c4552b;--butter:#ffecaa;--butterink:#8f6a00;--lilac:#dcd7ff;--lilacink:#4a3fc0;--sky:#cfe4ff;--coral:#ef5b45;--gain:#14a06b;
+--hi:rgba(255,255,255,.9);--lo:rgba(70,86,140,.22);--in-hi:rgba(255,255,255,.75);--in-lo:rgba(40,50,110,.08)}
 :root[data-theme=dark]{color-scheme:dark;
---sky1:#0a0c1d;--sky2:#0d1026;--blob1:#2a2f86;--blob2:#3a2366;--blob3:#123a5c;
---glass:rgba(30,34,72,.52);--glass2:rgba(36,41,86,.78);--edge:rgba(255,255,255,.08);--line:rgba(255,255,255,.08);
---ink:#eef0ff;--mute:#9aa0c6;--accent:#8b98ff;--accent2:#a99bff;--chip:rgba(139,152,255,.14);
---navy:#0b0e24;--navy2:#151a40;--shadow:0 10px 40px rgba(0,0,0,.35)}
+--bg:#1f2236;--surface:#292c45;--ink:#eef0ff;--mute:#a3a8cc;--line:rgba(255,255,255,.08);
+--brand:#6b70ff;--brand2:#5559f0;--mint:#2a4a43;--mintink:#7fe3b6;--peach:#4d3532;--peachink:#ffb597;--butter:#4a4230;--butterink:#ffd96a;--lilac:#36345e;--lilacink:#c3bcff;--sky:#2b3b5c;--gain:#5fe0a6;
+--hi:rgba(255,255,255,.05);--lo:rgba(0,0,0,.45);--in-hi:rgba(255,255,255,.07);--in-lo:rgba(0,0,0,.25)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color:var(--ink);font:15.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(160deg,var(--sky1),var(--sky2));overflow-x:clip}
-.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.sky i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75}
-.sky i:nth-child(1){width:46vw;height:46vw;left:-8vw;top:-12vw;background:var(--blob1)}
-.sky i:nth-child(2){width:40vw;height:40vw;right:-10vw;top:10vh;background:var(--blob2)}
-.sky i:nth-child(3){width:36vw;height:36vw;left:30vw;bottom:-14vw;background:var(--blob3)}
-a{color:var(--accent)}
-h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;font-weight:600;overflow-x:clip}
+a{color:var(--brand)}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:900}
+h1{font-size:clamp(32px,4.4vw,48px);letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.4vw,28px)}
+h3{font-size:18px}
 p{margin:0 0 10px}
-em.serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
-.mute{color:var(--mute)}.small{font-size:13.5px}.nowrap{white-space:nowrap}
-.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--edge);box-shadow:var(--shadow)}
-.card{border-radius:24px;padding:20px}
-/* shell */
-.shell{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:16px;min-height:100vh}
-/* glass sidebar */
-.side{position:sticky;top:16px;height:calc(100vh - 32px);width:248px;border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:6px;color:#e8eaff;background:linear-gradient(180deg,rgba(24,28,70,.80),rgba(18,20,52,.86));backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.10);box-shadow:0 20px 50px rgba(20,24,70,.28);transition:width .25s ease;z-index:30}
-.side.mini{width:76px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 4px 10px;position:relative}
-.mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#6f7cff,#a48bff);box-shadow:0 6px 18px rgba(111,124,255,.45);flex:none}
-.mark svg{width:22px;height:22px}
-.brand b{font-size:17px;display:block}.brand small{color:#9aa0d0;font-size:12px}
-.fold{position:absolute;right:-26px;top:12px;width:26px;height:26px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:#2a2f6e;color:#fff;display:grid;place-items:center;cursor:pointer;font-size:13px;padding:0}
-.sect{font-size:11px;font-weight:700;color:#8389bd;padding:12px 10px 4px;letter-spacing:.02em}
-.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;color:#d9dcff;text-decoration:none;font-weight:600;font-size:14.5px;position:relative;border:1px solid transparent;cursor:pointer;background:none;width:100%;text-align:left;font-family:inherit}
-.nav svg{width:19px;height:19px;flex:none;opacity:.9}
-.nav:hover{background:rgba(255,255,255,.06)}
-.nav.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.18);color:#fff}
-.badge{margin-left:auto;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.12);border-radius:99px;padding:1px 8px}
-.badge.hot{background:var(--rose);color:#fff}
-.sub{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 36px;font-size:13.5px;color:#c4c8f0;text-decoration:none;border-radius:12px;position:relative}
-.sub::before{content:"";position:absolute;left:21px;top:0;bottom:50%;width:10px;border-left:1.5px solid rgba(255,255,255,.18);border-bottom:1.5px solid rgba(255,255,255,.18);border-bottom-left-radius:8px}
-.sub:hover{background:rgba(255,255,255,.06)}
-.sub i{width:8px;height:8px;border-radius:99px;flex:none}
-.sub span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.side .grow{flex:1;overflow-y:auto;overflow-x:hidden;margin:0 -4px;padding:0 4px}
-.toggle{display:flex;align-items:center;gap:12px;padding:10px 12px;font-weight:600;font-size:14.5px;color:#d9dcff;cursor:pointer;border-radius:14px}
-.toggle:hover{background:rgba(255,255,255,.06)}
-.toggle svg{width:19px;height:19px;flex:none;opacity:.9}
-.sw{margin-left:auto;width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;transition:background .2s;flex:none}
-.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:99px;background:#fff;transition:transform .2s}
-:root[data-theme=dark] .sw{background:var(--accent)}:root[data-theme=dark] .sw::after{transform:translateX(16px)}
-.me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10)}
-.av{width:36px;height:36px;border-radius:99px;flex:none;position:relative}
-.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:99px;background:var(--mint);border:2px solid #1b1f50}
-.me b{display:block;font-size:13.5px;white-space:nowrap}.me small{color:#9aa0d0;font-size:12px}
-.me button{margin-left:auto;background:none;border:0;color:#9aa0d0;cursor:pointer;font-size:12px;font-family:inherit;padding:6px}
-.side.mini .lbl,.side.mini .badge,.side.mini .sect,.side.mini .sub,.side.mini .brand div,.side.mini .sw,.side.mini .me div,.side.mini .me button{display:none}
-.side.mini .nav,.side.mini .toggle{justify-content:center;padding:11px}
-.side.mini .me{justify-content:center;padding:6px;background:none;border:0}
-.side.mini .connect span{display:none}
-.tip{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);background:#232863;color:#fff;font-size:12px;padding:4px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
-.side.mini .nav:hover .tip{opacity:1}
-.connect{width:100%;min-height:44px;border-radius:14px;border:0;font:700 14px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#6f7cff,#a48bff);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.mute{color:var(--mute)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+/* clay */
+.clay{background:var(--surface);border-radius:30px;box-shadow:14px 14px 30px var(--lo),-10px -10px 24px var(--hi),inset 5px 5px 10px var(--in-hi),inset -6px -6px 12px var(--in-lo)}
+.clay-in{background:var(--bg);border-radius:20px;box-shadow:inset 5px 5px 10px var(--lo),inset -5px -5px 10px var(--hi)}
+.pad{padding:clamp(18px,2.4vw,26px)}
 /* top bar */
-.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.crumb{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-weight:700;font-size:13.5px}
-.crumb .sep{color:var(--mute)}
-.crumb .here{background:var(--glass2);padding:3px 10px;border-radius:99px;font-weight:600}
-.live{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600}
-.dot{width:8px;height:8px;border-radius:99px;background:var(--mint);box-shadow:0 0 0 4px rgba(47,224,168,.2)}
+header.top{padding:18px 0 8px}
+.bar{display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:var(--ink);text-decoration:none}
+.logo .b{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:var(--brand);color:#fff;box-shadow:6px 6px 14px var(--lo),-4px -4px 10px var(--hi),inset 3px 3px 6px rgba(255,255,255,.35),inset -4px -4px 8px rgba(0,0,30,.25)}
+.tabs{display:flex;gap:6px;padding:6px;margin-left:10px}
+.tabs a{padding:9px 16px;border-radius:16px;color:var(--mute);text-decoration:none;font-weight:800;font-size:15px}
+.tabs a.on{background:var(--surface);color:var(--ink);box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi),inset 2px 2px 4px var(--in-hi)}
 .spacer{flex:1}
-.findbox{display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;border-radius:99px;min-width:240px;height:42px}
-.findbox input{border:0;background:none;outline:0;font:500 14px inherit;font-family:inherit;color:var(--ink);flex:1;min-height:40px}
-.kbd{font-size:11px;font-weight:700;color:var(--mute);background:var(--glass2);border-radius:8px;padding:3px 7px}
-.menu{display:none;width:42px;height:42px;border-radius:14px;border:0;cursor:pointer;color:var(--ink);font-size:18px}
-/* buttons + inputs */
+.round{width:44px;height:44px;border-radius:16px;border:0;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.round svg{width:20px;height:20px}
+/* buttons */
 button{font-family:inherit}
-.btn{font:700 14.5px inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:14px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .08s,filter .15s}
-.btn:active{transform:scale(.98)}
-.dark{background:var(--navy);color:#fff;box-shadow:0 8px 20px rgba(20,26,58,.25)}
-:root[data-theme=dark] .dark{background:linear-gradient(135deg,#6f7cff,#a48bff)}
-.lite{background:var(--glass2);color:var(--ink);border:1px solid var(--edge)}
-.acc{background:linear-gradient(135deg,#6f7cff,#a48bff);color:#fff;box-shadow:0 8px 20px rgba(111,124,255,.35)}
-.warn{background:rgba(255,93,115,.12);color:var(--rose)}
-.rose{background:var(--rose);color:#fff}
+.btn{font:800 15px Nunito,sans-serif;min-height:48px;padding:0 22px;border-radius:18px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);background:var(--surface);box-shadow:6px 6px 14px var(--lo),-5px -5px 12px var(--hi),inset 3px 3px 6px var(--in-hi),inset -4px -4px 8px var(--in-lo);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(1px);box-shadow:2px 2px 6px var(--lo),-2px -2px 6px var(--hi),inset 3px 3px 8px var(--in-lo)}
+.btn.brand{background:var(--brand);color:#fff;box-shadow:6px 6px 16px rgba(60,64,200,.35),-5px -5px 12px var(--hi),inset 3px 3px 6px rgba(255,255,255,.3),inset -4px -4px 8px rgba(0,0,40,.25)}
+.btn.coral{background:var(--coral);color:#fff;box-shadow:6px 6px 16px rgba(239,91,69,.35),-5px -5px 12px var(--hi),inset 3px 3px 6px rgba(255,255,255,.3),inset -4px -4px 8px rgba(80,0,0,.2)}
+.btn.soft-coral{color:var(--coral)}
+.btn.wide{width:100%}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
-.chip{min-height:36px;padding:0 14px;border-radius:99px;font:600 13.5px inherit;font-family:inherit;background:var(--glass2);color:var(--ink);border:1px solid var(--edge);cursor:pointer}
-.chip.on{background:var(--chip);border-color:var(--accent);color:var(--accent)}
-label{display:block;font-weight:700;font-size:13.5px;margin:0 0 6px}
-input[type=text],input[type=number]{width:100%;font:500 16px inherit;font-family:inherit;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);min-height:46px}
-input:focus{border-color:var(--accent);outline:0}
-.field{margin-bottom:14px}
-.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-/* dashboard */
-.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.pillnote{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:700;margin-bottom:12px}
-.hello h1{font-size:clamp(36px,4.6vw,56px);font-weight:800;letter-spacing:-.03em}
-.hello h1 em{font-size:1.06em}
-.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:18px;align-items:start}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.stat{border-radius:22px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
-.stat .h{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;margin-bottom:6px}
-.ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--edge);flex:none}
-.ico svg{width:17px;height:17px;color:var(--accent)}
-.stat b{font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.stat .f{grid-column:1/-1;font-size:12.5px;color:var(--mute);font-weight:600}
-.up{color:#14b885}
-.spark{width:110px;height:40px}
-/* vault monitor */
-.mon{border-radius:26px;padding:18px;color:#e8eaff;background:radial-gradient(120% 80% at 80% 0%,#2a3480 0%,var(--navy2) 45%,var(--navy) 100%);box-shadow:0 20px 50px rgba(20,26,70,.35);border:1px solid rgba(255,255,255,.08)}
-.mon .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.mon .hd b{font-size:15px}
-.livetag{font-size:11px;font-weight:800;color:var(--rose);display:flex;align-items:center;gap:6px}
-.livetag::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--rose);box-shadow:0 0 10px var(--rose)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab{font:700 12px inherit;font-family:inherit;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c8ccf5;cursor:pointer;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tab.on{background:#fff;color:var(--navy)}
-.who{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px 12px;margin-bottom:12px}
-.who .gl{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
-.who b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:#9aa0d0;font-size:12px}
-.who .st{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--mint);background:rgba(47,224,168,.14);padding:3px 9px;border-radius:99px;white-space:nowrap}
-.glow{position:relative;display:grid;place-items:center;margin:2px 0 10px}
-.glow svg{width:100%;max-width:210px;height:auto;filter:drop-shadow(0 0 14px rgba(47,224,168,.45))}
-.glow .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.glow .in b{font-size:28px;font-weight:800;letter-spacing:-.02em}.glow .in span{font-size:12px;color:#9aa0d0;font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
-.tile b{display:block;font-size:22px;font-weight:800;color:#fff}.tile span{font-size:11.5px;color:#9aa0d0;font-weight:600}
-.tile.m b{color:var(--mint)}.tile.g b{color:var(--gold)}
-.mon .act2{margin-top:12px;width:100%;min-height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font:700 13.5px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
-/* sections */
-.secthd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:28px 0 14px;flex-wrap:wrap}
-.secthd h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;letter-spacing:-.02em}
-.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
-.gcard{border-radius:24px;padding:16px;text-decoration:none;color:var(--ink);display:block;transition:transform .15s,box-shadow .15s}
-.gcard:hover{transform:translateY(-2px)}
-.gcard .t{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.gl{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
-.gcard .t b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gcard .t small{color:var(--mute);font-size:12.5px}
-.gcard .mid{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
-.rg{position:relative}
-.rg .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.rg .c b{font-size:19px;font-weight:800}.rg .c span{font-size:10.5px;color:var(--mute);font-weight:700}
-.kv{display:grid;gap:7px;font-size:13px}
-.kv div{display:flex;justify-content:space-between;gap:8px}
-.kv span{color:var(--mute)}.kv b{white-space:nowrap}
-.gcard .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--mute)}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.pill::before{content:"";width:6px;height:6px;border-radius:99px;background:currentColor}
-.pill.locked{background:var(--chip);color:var(--accent)}
-.pill.unlocked{background:rgba(244,180,0,.16);color:#b27f00}
-:root[data-theme=dark] .pill.unlocked{color:var(--gold)}
-.pill.kept{background:rgba(20,184,133,.14);color:#119a70}
-:root[data-theme=dark] .pill.kept{color:var(--mint)}
-.pill.broken{background:rgba(255,93,115,.14);color:var(--rose)}
-.list{border-radius:24px;padding:6px}
-.li{display:grid;grid-template-columns:36px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:16px;text-decoration:none;color:var(--ink)}
-.li:hover{background:var(--glass2)}
-.li b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
-.li small{color:var(--mute);font-size:12.5px}
-.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.empty{border-radius:24px;padding:36px 20px;text-align:center}
-.empty b{display:block;font-size:17px;margin-bottom:4px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.step{border-radius:22px;padding:18px}
-.step .n{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#6f7cff,#a48bff);margin-bottom:12px}
-.step.r .n{background:var(--rose)}
-.step h3{font-size:16px;margin-bottom:6px}.step p{color:var(--mute);font-size:14px;margin:0}
-.banner{border-radius:18px;padding:12px 16px;font-weight:600;font-size:14px;margin-bottom:16px;background:rgba(244,180,0,.16);border:1px solid rgba(244,180,0,.35)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:3px}
+.chip{font:800 14px Nunito,sans-serif;min-height:40px;padding:0 16px;border-radius:14px;border:0;cursor:pointer;color:var(--ink);background:var(--surface);box-shadow:4px 4px 10px var(--lo),-3px -3px 8px var(--hi),inset 2px 2px 4px var(--in-hi)}
+.chip.on{background:var(--brand);color:#fff;box-shadow:inset 3px 3px 6px rgba(0,0,40,.3),inset -2px -2px 5px rgba(255,255,255,.2)}
+label{display:block;font-weight:800;font-size:14px;margin:0 0 8px}
+input[type=text],input[type=number]{width:100%;font:700 17px Nunito,sans-serif;padding:13px 16px;border:0;color:var(--ink);min-height:52px;background:var(--bg);border-radius:18px;box-shadow:inset 5px 5px 10px var(--lo),inset -5px -5px 10px var(--hi)}
+input::placeholder{color:var(--mute);font-weight:600}
+input:focus{outline:2px solid var(--brand)}
+.field{margin-bottom:16px}
+.hint{font-size:13.5px;color:var(--mute);margin-top:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wallet{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:18px;font-weight:800;font-size:14.5px}
+.wallet .g{color:var(--gain)}
+.wallet button{min-height:36px;padding:0 12px;border-radius:12px;border:0;cursor:pointer;font:800 13px Nunito,sans-serif;color:var(--mute);background:var(--bg);box-shadow:inset 3px 3px 6px var(--lo),inset -3px -3px 6px var(--hi)}
+/* balance card */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center;gap:16px;background:var(--brand);color:#fff;border-radius:36px;padding:clamp(22px,3.2vw,40px);box-shadow:16px 16px 34px rgba(60,64,200,.35),-10px -10px 24px var(--hi),inset 6px 6px 14px rgba(255,255,255,.25),inset -8px -8px 18px rgba(0,0,50,.28)}
+.hero .lbl{font-weight:800;opacity:.8;font-size:15px}
+.hero .big{font-size:clamp(40px,6vw,64px);font-weight:900;letter-spacing:-.02em;line-height:1.05;margin:4px 0 14px}
+.hero .big small{font-size:.4em;opacity:.8;font-weight:800}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.hero .meta div{background:rgba(255,255,255,.14);border-radius:16px;padding:8px 14px;box-shadow:inset 2px 2px 4px rgba(255,255,255,.2),inset -3px -3px 6px rgba(0,0,40,.15)}
+.hero .meta span{display:block;font-size:12.5px;opacity:.8}.hero .meta b{font-size:17px}
+.hero .btn{color:var(--brand2);background:#fff;box-shadow:6px 6px 14px rgba(0,0,60,.25),inset 3px 3px 6px rgba(255,255,255,.8),inset -4px -4px 8px rgba(40,50,140,.15)}
+.hero .btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 3px 3px 6px rgba(255,255,255,.25),inset -4px -4px 8px rgba(0,0,40,.2)}
+.hero p{opacity:.9;max-width:46ch}
+.art{position:relative;aspect-ratio:1/1;max-height:300px;justify-self:center;width:100%}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+/* plans */
+.shd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:40px 0 18px}
+.shd p{margin:6px 0 0}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.plan{border-radius:32px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:12px 12px 26px var(--lo),-8px -8px 20px var(--hi),inset 5px 5px 10px rgba(255,255,255,.55),inset -6px -6px 12px rgba(0,0,40,.08)}
+:root[data-theme=dark] .plan{box-shadow:12px 12px 26px var(--lo),-8px -8px 20px var(--hi),inset 4px 4px 8px rgba(255,255,255,.06),inset -6px -6px 12px rgba(0,0,0,.25)}
+.plan.p30{background:var(--mint)}.plan.p60{background:var(--butter)}.plan.p90{background:var(--lilac)}
+.plan .top{display:flex;justify-content:space-between;align-items:center}
+.plan .days{font-weight:900;font-size:17px}
+.plan .tag{font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .plan .tag{background:rgba(255,255,255,.08)}
+.plan .rate{font-size:clamp(46px,5vw,60px);font-weight:900;line-height:1;letter-spacing:-.02em}
+.plan .rate small{font-size:15px;font-weight:800;letter-spacing:0;margin-left:6px}
+.p30 .rate,.p30 .days{color:var(--mintink)}.p60 .rate,.p60 .days{color:var(--butterink)}.p90 .rate,.p90 .days{color:var(--lilacink)}
+.plan .ex{font-size:15px}
+.plan .btn{margin-top:auto}
+.poolnote{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-top:18px;font-size:14.5px}
+.poolnote b{white-space:nowrap}
+/* lists */
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.items{display:grid;gap:12px}
+.item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-radius:24px;text-decoration:none;color:var(--ink)}
+.item:hover{transform:translateY(-1px)}
+.bub{width:48px;height:48px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:inset 3px 3px 6px rgba(255,255,255,.55),inset -4px -4px 8px rgba(0,0,40,.1)}
+:root[data-theme=dark] .bub{box-shadow:inset 2px 2px 4px rgba(255,255,255,.08),inset -4px -4px 8px rgba(0,0,0,.25)}
+.bub svg{width:22px;height:22px}
+.item .nm{font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{font-size:13.5px;color:var(--mute);font-weight:700}
+.item .amt{text-align:right;font-weight:900;white-space:nowrap}
+.item .amt small{display:block;font-size:13px;font-weight:800}
+.prog{height:12px;border-radius:99px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--brand);box-shadow:inset 2px 2px 3px rgba(255,255,255,.35)}
+.badge{display:inline-block;font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.b-locked{background:var(--sky);color:var(--brand2)}:root[data-theme=dark] .b-locked{color:#b9c6ff}
+.b-unlocked{background:var(--butter);color:var(--butterink)}
+.b-kept{background:var(--mint);color:var(--mintink)}
+.b-broken{background:var(--peach);color:var(--peachink)}
+.gain{color:var(--gain)}
+.facts{display:grid;gap:12px}
+.fact{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 16px}
+.fact span{color:var(--mute);font-size:14.5px}.fact b{font-size:18px;white-space:nowrap}
+.empty{text-align:center;padding:30px 18px}
+.empty b{display:block;font-size:18px;margin-bottom:4px}
+.banner{border-radius:22px;padding:14px 18px;margin-bottom:20px;background:var(--butter);color:var(--butterink);font-weight:800}
+.banner code{background:rgba(255,255,255,.5);padding:1px 6px;border-radius:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.step .bub{margin-bottom:12px}
+.step h3{margin-bottom:6px;font-size:17px}.step p{color:var(--mute);margin:0;font-size:15px}
 /* goal page */
-.gpage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,380px);gap:18px;align-items:start}
-.bigring{position:relative;max-width:280px;margin:8px auto 6px}
-.bigring svg{width:100%;height:auto;display:block}
-.bigring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.bigring .c b{font-size:clamp(28px,3.4vw,38px);font-weight:800;letter-spacing:-.02em}.bigring .c span{color:var(--mute);font-weight:600;font-size:14px}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.facts div{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px 14px}
-.facts span{display:block;font-size:12px;color:var(--mute);font-weight:700}.facts b{font-size:15.5px}
-.acts{display:grid;gap:14px;margin-top:18px}
-.acts .card h3{font-size:16px;margin-bottom:4px}
-.sum{display:grid;gap:8px;margin:12px 0}
-.sum div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}.sum b{white-space:nowrap}
+.gp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.gp .big{font-size:clamp(40px,5vw,58px);font-weight:900;letter-spacing:-.02em;line-height:1}
+.count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.count div{text-align:center;padding:14px 8px}
+.count b{display:block;font-size:30px;font-weight:900}.count span{font-size:13px;color:var(--mute)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.acts{display:grid;gap:20px}
+.acts h3{margin-bottom:6px}
+.sum{display:grid;gap:10px;margin:14px 0}
+.sum div{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}.sum b{white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:900;text-decoration:none;margin-bottom:16px}
 /* modal + toast */
-.modal{position:fixed;inset:0;background:rgba(10,12,40,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;z-index:60;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(30,34,70,.35);display:none;place-items:center;z-index:60;padding:16px}
 .modal.open{display:grid}
-.modal .box{border-radius:26px;max-width:460px;width:100%;padding:24px;background:var(--glass2);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--edge);box-shadow:0 30px 80px rgba(10,12,50,.35);max-height:calc(100vh - 32px);overflow:auto}
-.modal h3{font-size:22px;margin-bottom:6px;font-weight:800}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:14.5px;margin:10px 0 16px}
-.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--rose)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:min(440px,calc(100% - 32px))}
-.tst{background:var(--navy);color:#fff;border-radius:16px;padding:12px 16px;font-weight:600;font-size:14.5px;box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
-.tst.err{background:var(--rose)}.tst.ok{background:#14b885}
-.spin{width:16px;height:16px;border-radius:99px;border:2.5px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;flex:none}
+.modal .box{max-width:470px;width:100%;max-height:calc(100vh - 32px);overflow:auto;border-radius:34px}
+.modal h3{font-size:24px;margin-bottom:6px}
+.preview{padding:16px 18px;margin:4px 0 16px;font-size:15.5px}
+.preview b{font-size:20px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:15px;margin:10px 0 18px}
+.check input{width:22px;height:22px;margin-top:1px;accent-color:var(--coral)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;display:grid;gap:10px;width:min(440px,calc(100% - 32px))}
+.tst{border-radius:20px;padding:14px 18px;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center;background:var(--surface);color:var(--ink);box-shadow:10px 10px 24px var(--lo),inset 3px 3px 6px var(--in-hi)}
+.tst.err{background:var(--peach);color:var(--peachink)}.tst.ok{background:var(--mint);color:var(--mintink)}
+.spin{width:18px;height:18px;border-radius:99px;border:3px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-.view{animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-footer{margin-top:28px;padding:14px 4px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-@media(prefers-reduced-motion:reduce){.view,.spin{animation:none}.side{transition:none}}
-@media(max-width:1100px){.dash,.gpage{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){
- .shell{grid-template-columns:minmax(0,1fr);padding:12px}
- .side{position:fixed;left:12px;top:12px;height:calc(100vh - 24px);transform:translateX(-120%);transition:transform .25s}
- .side.open{transform:none}.side.mini{width:248px}.fold{display:none}
- .menu{display:grid;place-items:center}.findbox{display:none}
- .li{grid-template-columns:36px minmax(0,1fr) auto}.li .hide{display:none}
+nav.bottom{display:none}
+footer{padding:36px 0 110px;color:var(--mute);font-size:14px}
+footer .row{justify-content:space-between}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:980px){.plans{grid-template-columns:minmax(0,1fr)}.cols,.gp{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .tabs{display:none}
+ nav.bottom{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;justify-content:space-around;padding:8px;border-radius:26px}
+ nav.bottom a{display:grid;justify-items:center;gap:2px;font-size:11.5px;font-weight:800;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:16px}
+ nav.bottom a svg{width:22px;height:22px}
+ nav.bottom a.on{color:var(--brand);background:var(--bg);box-shadow:inset 3px 3px 6px var(--lo),inset -3px -3px 6px var(--hi)}
+ .hero{grid-template-columns:minmax(0,1fr)}.art{max-height:170px;order:-1}
+ .wallet .addr{display:none}
 }
-@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.live{display:none}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:44px minmax(0,1fr)}.item .amt{grid-column:2;text-align:left}.count b{font-size:24px}}
 </style>
-<script>try{var t=localStorage.getItem("uhodl-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 </head>
 <body>
-<div class="sky"><i></i><i></i><i></i></div>
-<div class="shell">
- <aside class="side" id="side"></aside>
- <div>
-  <div class="top">
-   <button class="menu glass" id="menu" aria-label="Open menu">☰</button>
-   <div class="crumb glass"><span>Uhodl</span><span class="sep">›</span><span class="here" id="here">Dashboard</span></div>
-   <div class="live glass"><span class="dot"></span><span id="clock">Onyx testnet</span></div>
-   <span class="spacer"></span>
-   <label class="findbox glass" aria-label="Open a goal by number"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="find" type="text" placeholder="Find a goal by name or #id" autocomplete="off"><span class="kbd">⌘K</span></label>
-   <button class="btn acc" data-act="new">＋ New goal</button>
-  </div>
-  <main id="app"><p class="mute">Loading Uhodl…</p></main>
-  <footer><span>Uhodl runs on the Gno.land Onyx testnet. Test GNOT has no value.</span><span><a href="https://github.com/hoymick/Uhodl">GitHub</a> · <a id="gnoweb" href="#">gnoweb</a> · <a href="/project">About</a> · <a href="https://faucet.gno.land">Get test GNOT</a></span></footer>
- </div>
-</div>
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<header class="top"><div class="wrap bar">
+ <a class="logo" href="#"><span class="b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 4v9a5 5 0 0 0 10 0V4"/></svg></span>Uhodl</a>
+ <nav class="tabs clay-in" id="tabs"></nav>
+ <span class="spacer"></span>
+ <button class="round clay" id="theme" aria-label="Switch light or dark"></button>
+ <div id="wallet"></div>
+</div></header>
+
+<main id="app" class="wrap" style="padding-top:18px"><p class="mute">Loading Uhodl…</p></main>
+
+<footer><div class="wrap row">
+ <span>Uhodl runs on the Gno.land Onyx testnet. Test GNOT has no value.</span>
+ <span><a href="https://github.com/hoymick/Uhodl">GitHub</a> · <a id="gnoweb" href="#">gnoweb</a> · <a href="/project">About</a> · <a href="https://faucet.gno.land">Get test GNOT</a></span>
+</div></footer>
+<nav class="bottom clay" id="bottom"></nav>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box clay pad" id="mbox"></div></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -261,23 +202,27 @@ const CFG = {
   web: 'https://onyx.testnets.gno.land'
 };
 const U = 1_000_000;
-const S = { addr: null, bal: null, stats: null, offset: 0, mine: [], latest: [], goal: null, timer: null, missing: false, mon: 0, mini: false, filter: 'all' };
+const S = { addr: null, bal: null, stats: null, offset: 0, mine: [], latest: [], goal: null, missing: false, filter: 'all' };
 const $ = id => document.getElementById(id);
 $('gnoweb').href = CFG.web + CFG.pkg.replace('gno.land', '');
 
 // ---------- icons ----------
+const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I = {
-  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
-  goals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
-  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
-  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
-  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.5"/></svg>',
-  pool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5M4 21h16"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
-  fire: '🔥'
+  home: ic('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'),
+  plan: ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+  goal: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+  people: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'),
+  lock: ic('<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
+  unlock: ic('<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/>'),
+  check: ic('<path d="m5 12 4.5 4.5L19 7"/>'),
+  x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+  coin: ic('<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>'),
+  gift: ic('<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 0 6-1.5S14 5 12 9z"/>'),
+  sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  moon: ic('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
+  flame: ic('<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>'),
+  pool: ic('<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6"/>')
 };
 
 // ---------- formatting ----------
@@ -286,30 +231,29 @@ function gnot(u, dp = 2) {
   const v = u / U;
   return v.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: v !== 0 && Math.abs(v) < 0.01 ? 6 : dp }) + ' GNOT';
 }
-const num = (u, dp = 1) => (u / U).toLocaleString(undefined, { maximumFractionDigits: dp });
+const num = (u, dp = 2) => (u / U).toLocaleString(undefined, { maximumFractionDigits: dp });
+const pctTxt = bps => (bps / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%';
 const short = a => a ? a.slice(0, 7) + '…' + a.slice(-4) : '';
 const date = t => new Date(t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 const nowChain = () => Math.floor(Date.now() / 1000) + S.offset;
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 function left(sec) {
-  if (sec <= 0) return 'Unlocked';
+  if (sec <= 0) return 'Ready to withdraw';
   const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
   if (d >= 1) return plural(d, 'day') + ' left';
   if (h >= 1) return plural(h, 'hour') + ' left';
   return plural(Math.max(m, 1), 'minute') + ' left';
 }
 function state(g) {
-  if (g.status === 'kept') return ['kept', 'Kept'];
+  if (g.status === 'kept') return ['kept', 'Paid out'];
   if (g.status === 'broken') return ['broken', 'Broken'];
   return g.unlockAt <= nowChain() ? ['unlocked', 'Unlocked'] : ['locked', 'Locked'];
 }
 const pct = g => g.target > 0 ? Math.min(100, Math.floor(g.balance * 100 / g.target)) : 0;
-const HUES = ['#6f7cff', '#a48bff', '#2fc79a', '#ff8a5b', '#ff5d8f', '#3bb2ff', '#f4b400'];
-const hue = id => HUES[id % HUES.length];
-function avatar(a) {
-  let h = 0; for (const c of a || '') h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return `background:conic-gradient(from ${h % 360}deg,${HUES[h % 7]},${HUES[(h >> 3) % 7]},${HUES[h % 7]})`;
-}
+const PAL = { 30: ['var(--mint)', 'var(--mintink)'], 60: ['var(--butter)', 'var(--butterink)'], 90: ['var(--lilac)', 'var(--lilacink)'] };
+const GOALPAL = [['var(--sky)', 'var(--brand2)'], ['var(--peach)', 'var(--peachink)'], ['var(--mint)', 'var(--mintink)'], ['var(--butter)', 'var(--butterink)'], ['var(--lilac)', 'var(--lilacink)']];
+const colors = g => g.plan ? PAL[g.plan] || PAL[30] : GOALPAL[g.id % GOALPAL.length];
+const payout = g => g.status === 'active' ? g.balance + g.reward + g.pendingBonus : g.paidOut + g.reward + g.bonus;
 
 // ---------- chain reads ----------
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
@@ -359,13 +303,12 @@ async function connect(silent) {
 function disconnect() {
   S.addr = null; S.bal = null; S.mine = [];
   try { localStorage.removeItem('uhodl-connected'); } catch {}
-  drawSide(); route();
+  route();
 }
 async function loadAccount() {
   if (!S.addr) return;
   const [bal, mine] = await Promise.all([balanceOf(S.addr), view('json/saver/' + S.addr).catch(() => ({ goals: [] }))]);
   S.bal = bal; S.mine = mine.goals || [];
-  drawSide();
 }
 async function tx(func, args, sendU, label) {
   if (!S.addr && !(await connect())) return false;
@@ -377,7 +320,7 @@ async function tx(func, args, sendU, label) {
     });
     t.remove();
     if (!r || r.status !== 'success') throw new Error(cleanErr(r && r.message) || 'Transaction was not sent');
-    toast(label + ' done ✓', 'ok');
+    toast(label + ': done', 'ok');
     await new Promise(r => setTimeout(r, 2500));
     await Promise.all([loadStats(), loadAccount()]);
     route(); return true;
@@ -385,9 +328,9 @@ async function tx(func, args, sendU, label) {
 }
 function cleanErr(m) {
   if (!m) return m;
-  const known = ['still locked', 'only the owner', 'minimum deposit', 'already unlocked', 'closed', 'lock has ended', 'give your goal a name', 'too long', 'target must be', 'lock must be', 'insufficient'];
+  const known = ['reward pool can', 'still locked', 'only the owner', 'minimum deposit', 'at least 0.1', 'already unlocked', 'closed', 'lock has ended', 'paused', 'give your goal a name', 'too long', 'target must be', 'lock must be', 'insufficient'];
   const lo = m.toLowerCase(), k = known.find(x => lo.includes(x));
-  return (k ? m.slice(lo.indexOf(k)) : m).split('\n')[0].slice(0, 160);
+  return (k ? m.slice(lo.indexOf(k)) : m).split('\n')[0].slice(0, 180);
 }
 async function loadStats() {
   try {
@@ -396,225 +339,183 @@ async function loadStats() {
     S.offset = st.now - Math.floor(Date.now() / 1000);
   } catch (e) { S.missing = /not found|invalid|unknown/i.test(e.message); }
 }
+const plans = () => (S.stats && S.stats.plans) || [{ days: 30, rateBps: 200, maxDeposit: 0 }, { days: 60, rateBps: 500, maxDeposit: 0 }, { days: 90, rateBps: 800, maxDeposit: 0 }];
 
-// ---------- pictures ----------
-function ring(p, size, stroke, from, to, track = 'var(--line)', id = 'g' + Math.random().toString(36).slice(2, 7)) {
-  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - p / 100);
-  return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`;
-}
-function ringFor(g, size, stroke) {
-  const [k] = state(g);
-  const c = k === 'broken' ? ['#ff8a9a', '#ff5d73'] : k === 'unlocked' ? ['#ffd34d', '#f4b400'] : k === 'kept' ? ['#5ff0c0', '#14b885'] : ['#6f7cff', '#a48bff'];
-  return ring(k === 'kept' ? 100 : pct(g), size, stroke, c[0], c[1]);
-}
-function bars(vals) {
-  const max = Math.max(1, ...vals), n = vals.length, w = 110 / n;
-  return `<svg class="spark" viewBox="0 0 110 40" aria-hidden="true">${vals.map((v, i) => { const h = Math.max(3, v / max * 36); return `<rect x="${i * w + 1.5}" y="${40 - h}" width="${w - 3}" height="${h}" rx="2" fill="var(--accent)" opacity="${.35 + .65 * (i + 1) / n}"/>`; }).join('')}</svg>`;
-}
-function wave(seed = 1) {
-  let d = 'M0 30', y = 30;
-  for (let x = 6; x <= 110; x += 6) { y = Math.max(6, Math.min(36, y + Math.sin(x * .17 + seed) * 6 - 1.4)); d += ` L${x} ${y.toFixed(1)}`; }
-  return `<svg class="spark" viewBox="0 0 110 40" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-}
-function split(k, b) {
-  const t = Math.max(1, k + b);
-  return `<svg class="spark" viewBox="0 0 110 40" aria-hidden="true"><rect x="0" y="16" width="110" height="8" rx="4" fill="var(--line)"/><rect x="0" y="16" width="${110 * k / t}" height="8" rx="4" fill="#14b885"/>${b ? `<rect x="${110 * k / t}" y="16" width="${110 * b / t}" height="8" rx="4" fill="var(--rose)"/>` : ''}</svg>`;
+// ---------- picture ----------
+function clayArt() {
+  const coin = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="10" rx="62" ry="22" fill="#c9900f"/><rect x="-62" y="-8" width="124" height="18" fill="#e3a915"/><ellipse cx="0" cy="-8" rx="62" ry="22" fill="url(#coinTop)"/><ellipse cx="0" cy="-8" rx="40" ry="13" fill="none" stroke="#f9d56b" stroke-width="5" opacity=".9"/><ellipse cx="-22" cy="-16" rx="16" ry="5" fill="#fff" opacity=".55"/></g>`;
+  return `<svg viewBox="0 0 320 320" role="img" aria-label="A clay padlock resting on a stack of gold coins">
+  <defs>
+   <radialGradient id="coinTop" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#f2b81d"/></radialGradient>
+   <radialGradient id="lockBody" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9ebff"/><stop offset="1" stop-color="#c3c7f2"/></radialGradient>
+   <linearGradient id="shackle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5ff"/><stop offset="1" stop-color="#b5baf0"/></linearGradient>
+  </defs>
+  <ellipse cx="160" cy="292" rx="118" ry="16" fill="#000" opacity=".16"/>
+  ${coin(160, 262)}${coin(160, 236)}${coin(160, 210)}
+  <path d="M118 128 V92 a42 42 0 0 1 84 0 V128" fill="none" stroke="url(#shackle)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M118 128 V92 a42 42 0 0 1 84 0 V128" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6" transform="translate(-5 -3)"/>
+  <rect x="88" y="116" width="144" height="104" rx="34" fill="url(#lockBody)"/>
+  <rect x="98" y="124" width="70" height="20" rx="10" fill="#fff" opacity=".7"/>
+  <circle cx="160" cy="162" r="15" fill="#4a4fe0"/><rect x="153" y="164" width="14" height="30" rx="7" fill="#4a4fe0"/>
+  <circle cx="155" cy="157" r="4" fill="#fff" opacity=".6"/>
+  </svg>`;
 }
 
-// ---------- sidebar ----------
-function drawSide() {
+// ---------- shell ----------
+function drawChrome() {
   const h = location.hash.slice(1), cur = h.startsWith('goal-') ? '' : (h || 'home');
-  const active = S.mine.filter(g => g.status === 'active');
-  const nav = (id, href, icon, label, badge) => `<a class="nav${cur === id ? ' on' : ''}" href="${href}">${icon}<span class="lbl">${label}</span>${badge || ''}<span class="tip">${label}</span></a>`;
-  $('side').className = 'side' + (S.mini ? ' mini' : '') + ($('side').classList.contains('open') ? ' open' : '');
-  $('side').innerHTML = `
-  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 4v9a5 5 0 0 0 10 0V4"/></svg></span><div><b>Uhodl</b><small>Savings vault · Gno.land</small></div><button class="fold" id="fold" aria-label="${S.mini ? 'Expand' : 'Collapse'} sidebar">${S.mini ? '›' : '‹'}</button></div>
-  <div class="grow">
-   <div class="sect">MAIN</div>
-   ${nav('home', '#', I.dash, 'Dashboard')}
-   ${nav('mine', '#mine', I.goals, 'My goals', S.addr ? `<span class="badge">${active.length}</span>` : '')}
-   ${nav('community', '#community', I.people, 'Community', S.stats ? `<span class="badge">${S.stats.activeGoals}</span>` : '')}
-   <div class="sect">VAULT</div>
-   <button class="nav" data-act="new">${I.plus}<span class="lbl">New goal</span><span class="tip">New goal</span></button>
-   ${active.slice(0, 5).map(g => `<a class="sub" href="#goal-${g.id}"><i style="background:${hue(g.id)}"></i><span>${esc(g.name)}</span></a>`).join('')}
-   ${nav('how', '#how', I.book, 'How it works')}
-  </div>
-  <div class="toggle" id="night" role="switch" aria-checked="${document.documentElement.dataset.theme === 'dark'}" tabindex="0">${I.moon}<span class="lbl">Night mode</span><span class="sw"></span></div>
-  ${S.addr
-    ? `<div class="me"><span class="av" style="${avatar(S.addr)}"></span><div><b>${esc(short(S.addr))}</b><small>${S.bal == null ? '…' : esc(gnot(S.bal, 1))}</small></div><button id="dbtn">Disconnect</button></div>`
-    : `<button class="connect" id="cbtn">${I.wallet.replace('<svg', '<svg width="18" height="18"')}<span>Connect wallet</span></button>`}`;
+  const tabs = [['home', '#', 'Home', I.home], ['plans', '#plans', 'Plans', I.plan], ['goals', '#goals', 'My savings', I.goal], ['community', '#community', 'Community', I.people]];
+  $('tabs').innerHTML = tabs.map(([k, href, l]) => `<a href="${href}" class="${cur === k ? 'on' : ''}">${l}</a>`).join('');
+  $('bottom').innerHTML = tabs.map(([k, href, l, icon]) => `<a href="${href}" class="${cur === k ? 'on' : ''}">${icon}<span>${l}</span></a>`).join('');
+  $('theme').innerHTML = document.documentElement.dataset.theme === 'dark' ? I.sun : I.moon;
+  $('wallet').innerHTML = S.addr
+    ? `<div class="wallet clay"><span class="addr">${esc(short(S.addr))}</span><span class="g">${S.bal == null ? '' : esc(gnot(S.bal, 1))}</span><button id="dbtn">Disconnect</button></div>`
+    : `<button class="btn brand" id="cbtn">Connect wallet</button>`;
+}
+
+// ---------- pieces ----------
+function itemRow(g) {
+  const [k, label] = state(g), [bg, fg] = colors(g);
+  const sub = g.status === 'active' ? left(g.unlockAt - nowChain()) : 'Closed ' + date(g.closedAt);
+  const kind = g.plan ? `${g.plan}-day plan · ${pctTxt(g.rateBps)}` : (g.target ? `Goal · ${pct(g)}% of ${gnot(g.target, 0)}` : 'Goal');
+  const extra = g.plan && g.status === 'active' ? `<small class="gain">+${esc(gnot(g.reward))} return</small>` : g.status !== 'active' ? `<small class="mute">paid out</small>` : `<small class="mute">saved</small>`;
+  return `<a class="item clay" href="#goal-${g.id}"><span class="bub" style="background:${bg};color:${fg}">${g.plan ? I.plan : I.goal}</span>
+   <div><div class="nm">${esc(g.name)}</div><div class="sub">${esc(kind)} · ${esc(sub)} <span class="badge b-${k}">${label}</span></div>
+   ${!g.plan && g.target && g.status === 'active' ? `<div class="prog clay-in"><i style="width:${pct(g)}%"></i></div>` : ''}</div>
+   <div class="amt num">${esc(gnot(g.status === 'active' ? g.balance : payout(g)))}${extra}</div></a>`;
+}
+function planCard(p) {
+  const open = p.rateBps > 0 && !(S.stats && S.stats.plansPaused);
+  const unlock = date(nowChain() + p.days * 86400);
+  const full = p.maxDeposit <= 0;
+  return `<div class="plan p${p.days}">
+   <div class="top"><span class="days">${p.days} days</span><span class="tag">${p.days === 90 ? 'Best return' : p.days === 30 ? 'Quick start' : 'Popular'}</span></div>
+   <div class="rate num">${pctTxt(p.rateBps)}<small>return</small></div>
+   <div class="ex">100 GNOT becomes <b>${esc(gnot(100 * U + 100 * U * p.rateBps / 10000))}</b> on ${esc(unlock)}.</div>
+   <div class="small mute">${!open ? 'This plan is closed right now.' : full ? 'Waiting for the reward pool to be topped up.' : 'Up to ' + esc(gnot(p.maxDeposit, 0)) + ' can join right now.'}</div>
+   <button class="btn wide" data-plan="${p.days}" ${!open || full ? 'disabled' : ''}>Start ${p.days}-day plan</button></div>`;
+}
+function poolNote() {
+  const st = S.stats;
+  return `<div class="poolnote clay-in"><span class="bub" style="background:var(--butter);color:var(--butterink);width:40px;height:40px">${I.pool}</span>
+   <div>Returns come from a reward pool funded in advance, and each saver's return is set aside the moment they deposit, so it is already in the contract.
+   Reward pool: <b>${st ? esc(gnot(st.rewardPool)) : '–'}</b> available, <b>${st ? esc(gnot(st.rewardReserved)) : '–'}</b> promised to savers.</div>
+   <button class="btn" data-act="fund" style="flex:none">Add to pool</button></div>`;
 }
 
 // ---------- views ----------
-function gcard(g) {
-  const [k, label] = state(g);
-  const foot = g.status === 'active' ? (k === 'unlocked' ? 'Ready to withdraw' : left(g.unlockAt - nowChain())) : (k === 'kept' ? 'Closed ' + date(g.closedAt) : 'Broken ' + date(g.closedAt));
-  return `<a class="gcard glass" href="#goal-${g.id}">
-   <div class="t"><span class="gl" style="background:${hue(g.id)}">${esc((g.name.trim()[0] || '?').toUpperCase())}</span><div><b>${esc(g.name)}</b><small>Unlocks ${esc(date(g.unlockAt))}</small></div></div>
-   <div class="mid"><div class="rg">${ringFor(g, 96, 10)}<div class="c"><b>${k === 'kept' ? '✓' : pct(g) + '%'}</b><span>${k === 'kept' ? 'kept' : 'saved'}</span></div></div>
-   <div class="kv"><div><span>Saved</span><b>${esc(gnot(g.status === 'active' ? g.balance : g.paidOut + g.bonus, 1))}</b></div><div><span>Target</span><b>${esc(gnot(g.target, 0))}</b></div><div><span>Streak</span><b>🔥 ${g.streak}</b></div></div></div>
-   <div class="ft"><span class="pill ${k}">${label}</span><span>${esc(foot)}</span></div></a>`;
-}
-function lrow(g) {
-  const [k, label] = state(g);
-  return `<a class="li" href="#goal-${g.id}"><span class="gl" style="background:${hue(g.id)}">${esc((g.name.trim()[0] || '?').toUpperCase())}</span>
-   <div><b>${esc(g.name)}</b><small>${esc(short(g.owner))}${S.addr === g.owner ? ' · you' : ''}</small></div>
-   <div class="hide"><div class="bar"><i style="width:${k === 'kept' ? 100 : pct(g)}%"></i></div><small>${k === 'kept' ? 100 : pct(g)}% of ${esc(gnot(g.target, 0))}</small></div>
-   <div class="hide"><b>${esc(gnot(g.status === 'active' ? g.balance : g.paidOut + g.bonus, 1))}</b><small>${esc(g.status === 'active' ? left(g.unlockAt - nowChain()) : 'closed')}</small></div>
-   <span class="pill ${k}">${label}</span></a>`;
-}
-
-function monitor() {
-  const pool = S.addr ? S.mine.filter(g => g.status === 'active') : S.latest.filter(g => g.status === 'active');
-  const list = pool.slice().sort((a, b) => a.unlockAt - b.unlockAt).slice(0, 3);
-  if (!list.length) {
-    return `<div class="mon"><div class="hd"><b>Vault monitor</b><span class="livetag">LIVE</span></div>
-    <div class="glow">${ring(0, 200, 14, '#2fe0a8', '#6f7cff', 'rgba(255,255,255,.08)')}<div class="in"><b>0%</b><span>No goals yet</span></div></div>
-    <p style="color:#c8ccf5;font-size:14px;text-align:center">${S.addr ? 'Start your first goal and watch it fill up here.' : 'Connect your wallet to watch your goals here.'}</p>
-    <button class="act2" ${S.addr ? 'data-act="new"' : 'id="cbtn2"'}>${S.addr ? '＋ Start a goal' : 'Connect wallet'}</button></div>`;
-  }
-  const i = Math.min(S.mon, list.length - 1), g = list[i];
-  const s = Math.max(0, g.unlockAt - nowChain());
-  return `<div class="mon"><div class="hd"><b>Vault monitor</b><span class="livetag">LIVE</span></div>
-   <div class="tabs">${list.map((x, j) => `<button class="tab${j === i ? ' on' : ''}" data-mon="${j}">${esc(x.name)}</button>`).join('')}</div>
-   <div class="who"><span class="gl" style="background:${hue(g.id)}">${esc((g.name.trim()[0] || '?').toUpperCase())}</span><div><b>${esc(g.name)}</b><small>Goal #${g.id} · ${S.addr === g.owner ? 'yours' : esc(short(g.owner))}</small></div><span class="st">${s > 0 ? 'Locked' : 'Unlocked'}</span></div>
-   <div class="glow">${ring(pct(g), 200, 14, '#2fe0a8', '#6f7cff', 'rgba(255,255,255,.08)', 'monring')}<div class="in"><b style="color:#fff">${esc(num(g.balance))}</b><span>of ${esc(gnot(g.target, 0))} · ${pct(g)}%</span></div></div>
-   <div class="tiles" id="mcount">${countTiles(s)}</div>
-   <div class="tiles" style="margin-top:8px"><div class="tile m"><b>🔥 ${g.streak}</b><span>day streak</span></div><div class="tile"><b>${g.deposits + g.gifts}</b><span>deposits</span></div><div class="tile g"><b>${esc(num(g.pendingBonus, 2))}</b><span>pool bonus</span></div></div>
-   <a class="act2" href="#goal-${g.id}">Open goal →</a></div>`;
-}
-function countTiles(s) {
-  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return `<div class="tile"><b>${d}</b><span>days</span></div><div class="tile"><b>${h}</b><span>hours</span></div><div class="tile"><b>${m}</b><span>minutes</span></div>`;
-}
-
 function home() {
-  const st = S.stats, mineActive = S.mine.filter(g => g.status === 'active');
-  const mySaved = mineActive.reduce((a, g) => a + g.balance, 0);
-  const firstName = S.addr ? 'saver' : 'friend';
-  const note = S.addr ? `${mineActive.length} ${mineActive.length === 1 ? 'goal' : 'goals'} locked` : `${st ? st.activeGoals : 0} goals saving on Uhodl`;
+  const st = S.stats, act = S.mine.filter(g => g.status === 'active');
+  const saved = act.reduce((a, g) => a + g.balance, 0), ret = act.reduce((a, g) => a + g.reward, 0), bonus = act.reduce((a, g) => a + g.pendingBonus, 0);
   const missing = S.missing ? `<div class="banner">The Uhodl contract (v2) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v2</code>, then refresh.</div>` : '';
-  const lb = S.latest.filter(g => g.status === 'active').slice(0, 8).reverse().map(g => g.balance);
-  return `<div class="view">${missing}
-  <div class="hello"><div><span class="pillnote glass"><span class="dot"></span>${esc(note)}</span>
-   <h1>Welcome back,<br><em class="serif">${firstName}</em></h1>
-   <p class="mute" style="margin-top:10px;max-width:46ch">Lock your GNOT in a realm and hodl till it's time. Nobody can take it out early, not even you.</p></div>
-   <a class="btn lite" href="#how">How it works</a></div>
-  <div class="dash">
-   <div>
-    <div class="stats">
-     <div class="stat glass"><div class="h"><span class="ico">${I.lock}</span>Locked on Uhodl</div><b>${st ? esc(num(st.totalLocked)) : '–'}</b>${bars(lb.length ? lb : [2, 4, 3, 6, 5, 8])}<div class="f">GNOT across ${st ? plural(st.activeGoals, 'goal') : '–'}</div></div>
-     <div class="stat glass"><div class="h"><span class="ico">${I.wallet}</span>${S.addr ? 'Your savings' : 'Saved all-time'}</div><b>${S.addr ? esc(num(mySaved)) : st ? esc(num(st.totalSaved)) : '–'}</b>${wave(S.addr ? 2 : 5)}<div class="f">${S.addr ? `GNOT in ${plural(mineActive.length, 'active goal')}` : 'GNOT deposited into goals'}</div></div>
-     <div class="stat glass"><div class="h"><span class="ico">${I.pool}</span>Community pool</div><b>${st ? esc(num(st.pool, 2)) : '–'}</b>${wave(9)}<div class="f">GNOT shared with savers who keep their locks</div></div>
-     <div class="stat glass"><div class="h"><span class="ico">${I.check}</span>Locks kept</div><b>${st ? st.kept : '–'}<span class="mute" style="font-size:.5em;font-weight:700"> / ${st ? st.broken : '–'} broken</span></b>${split(st ? st.kept : 1, st ? st.broken : 0)}<div class="f"><span class="up">●</span> Promises kept vs broken early</div></div>
-    </div>
-    <div class="secthd"><h2>Your goals <em class="serif">at a glance</em></h2>${S.addr && S.mine.length ? `<a href="#mine" class="small">See all →</a>` : ''}</div>
-    ${!S.addr ? `<div class="empty glass"><b>Connect your wallet to see your goals</b><p class="mute">Uhodl uses the Adena wallet on the Onyx testnet.</p><button class="btn acc" id="cbtn3">Connect wallet</button></div>`
-      : S.mine.length ? `<div class="gcards">${S.mine.slice(0, 6).map(gcard).join('')}</div>`
-      : `<div class="empty glass"><b>No goals yet</b><p class="mute">What are you saving for?</p><button class="btn acc" data-act="new">＋ Start your first goal</button></div>`}
+  const hero = S.addr
+    ? `<div><div class="lbl">Your savings</div><div class="big num">${esc(num(saved))} <small>GNOT</small></div>
+       <div class="meta"><div><span>Returns on the way</span><b class="num">+${esc(num(ret))}</b></div><div><span>Pool bonus</span><b class="num">+${esc(num(bonus))}</b></div><div><span>Wallet</span><b class="num">${S.bal == null ? '–' : esc(num(S.bal, 1))}</b></div></div>
+       <div class="row"><button class="btn" data-plan="90">Start a plan</button><button class="btn ghost" data-act="new">New goal</button></div></div>`
+    : `<div><h1>Save it. Lock it. Hodl it.</h1><p style="margin:12px 0 22px">Lock GNOT in a 30, 60 or 90-day plan and earn a fixed return, or save toward something of your own. Nobody can take it out early, not even you.</p>
+       <div class="row"><button class="btn" id="cbtn2">Connect wallet</button><a class="btn ghost" href="#plans">See the plans</a></div></div>`;
+  return `${missing}
+  <section class="hero">${hero}<div class="art">${clayArt()}</div></section>
+  <div class="shd"><div><h2>Savings plans</h2><p class="mute">Fixed term, fixed return. Pick how long you can hold.</p></div><a href="#plans" class="small">How returns work</a></div>
+  <div class="plans">${plans().map(planCard).join('')}</div>
+  <div class="cols" style="margin-top:40px">
+   <div><div class="shd" style="margin-top:0"><h2>Your savings</h2>${S.addr ? `<button class="btn" data-act="new">New goal</button>` : ''}</div>
+    ${!S.addr ? `<div class="clay empty"><b>Connect your wallet to see your savings</b><p class="mute">Uhodl works with the Adena wallet on the Onyx testnet.</p><button class="btn brand" id="cbtn3">Connect wallet</button></div>`
+      : S.mine.length ? `<div class="items">${S.mine.slice(0, 6).map(itemRow).join('')}</div>`
+      : `<div class="clay empty"><b>Nothing saved yet</b><p class="mute">Start a plan above, or set a goal of your own.</p><button class="btn brand" data-act="new">New goal</button></div>`}
    </div>
-   ${monitor()}
+   <div><div class="shd" style="margin-top:0"><h2>The vault</h2></div>
+    <div class="facts">
+     <div class="fact clay"><span>Locked by all savers</span><b class="num">${st ? esc(gnot(st.totalLocked, 1)) : '–'}</b></div>
+     <div class="fact clay"><span>Active plans and goals</span><b class="num">${st ? st.activeGoals : '–'}</b></div>
+     <div class="fact clay"><span>Returns paid so far</span><b class="num gain">${st ? esc(gnot(st.rewardPaid + st.totalBonusPaid)) : '–'}</b></div>
+     <div class="fact clay"><span>Reward pool available</span><b class="num">${st ? esc(gnot(st.rewardPool)) : '–'}</b></div>
+     <div class="fact clay"><span>Locks kept / broken</span><b class="num">${st ? st.kept + ' / ' + st.broken : '–'}</b></div>
+    </div></div>
   </div>
-  <div class="secthd"><h2>Savers <em class="serif">on Uhodl</em></h2><a href="#community" class="small">See all →</a></div>
-  ${S.latest.length ? `<div class="list glass">${S.latest.slice(0, 6).map(lrow).join('')}</div>` : `<div class="empty glass"><b>Be the first saver</b><p class="mute">New goals show up here.</p></div>`}
+  <div class="shd"><h2>Recently started</h2><a href="#community" class="small">See all</a></div>
+  ${S.latest.length ? `<div class="items">${S.latest.slice(0, 5).map(itemRow).join('')}</div>` : `<div class="clay empty"><b>Be the first saver</b></div>`}`;
+}
+function plansView() {
+  return `<div class="shd" style="margin-top:8px"><div><h1>Savings plans</h1><p class="mute">Lock GNOT for a fixed term and earn a fixed return.</p></div></div>
+  <div class="plans">${plans().map(planCard).join('')}</div>
+  ${poolNote()}
+  <div class="shd"><h2>How it works</h2></div>
+  <div class="steps">
+   <div class="step clay pad"><span class="bub" style="background:var(--mint);color:var(--mintink)">${I.plan}</span><h3>Pick a plan</h3><p>30, 60 or 90 days. The longer you lock, the more you earn.</p></div>
+   <div class="step clay pad"><span class="bub" style="background:var(--sky);color:var(--brand2)">${I.coin}</span><h3>Your return is set aside</h3><p>The moment you deposit, your return moves from the reward pool into your plan.</p></div>
+   <div class="step clay pad"><span class="bub" style="background:var(--lilac);color:var(--lilacink)">${I.unlock}</span><h3>Collect at the end</h3><p>Get your savings, your return, and a share of penalties from people who broke early.</p></div>
+   <div class="step clay pad"><span class="bub" style="background:var(--peach);color:var(--peachink)">${I.x}</span><h3>Break early</h3><p>Get 90% back. Your return goes back to the pool and the 10% goes to savers who held on.</p></div>
   </div>`;
 }
-function mine() {
-  if (!S.addr) return `<div class="view"><div class="hello"><h1>My <em class="serif">goals</em></h1></div><div class="empty glass"><b>Connect your wallet</b><p class="mute">Your goals live at your Gno address.</p><button class="btn acc" id="cbtn3">Connect wallet</button></div></div>`;
-  const f = S.filter, list = S.mine.filter(g => f === 'all' || state(g)[0] === f);
-  return `<div class="view"><div class="hello"><div><h1>My <em class="serif">goals</em></h1><p class="mute" style="margin-top:8px">${plural(S.mine.length, 'goal')} · ${esc(gnot(S.mine.filter(g => g.status === 'active').reduce((a, g) => a + g.balance, 0)))} locked</p></div><button class="btn dark" data-act="new">＋ New goal</button></div>
-  <div class="row" style="margin-bottom:16px">${[['all', 'All'], ['locked', 'Locked'], ['unlocked', 'Unlocked'], ['kept', 'Kept'], ['broken', 'Broken']].map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-filter="${k}">${l}</button>`).join('')}</div>
-  ${list.length ? `<div class="gcards">${list.map(gcard).join('')}</div>` : `<div class="empty glass"><b>Nothing here</b><p class="mute">No goals match this filter.</p></div>`}</div>`;
+function goalsView() {
+  if (!S.addr) return `<div class="shd" style="margin-top:8px"><h1>My savings</h1></div><div class="clay empty"><b>Connect your wallet</b><p class="mute">Your plans and goals live at your Gno address.</p><button class="btn brand" id="cbtn3">Connect wallet</button></div>`;
+  const f = S.filter, list = S.mine.filter(g => f === 'all' || (f === 'plans' ? g.plan : f === 'goals' ? !g.plan : state(g)[0] === f));
+  return `<div class="shd" style="margin-top:8px"><div><h1>My savings</h1><p class="mute">${S.mine.length} in total</p></div><div class="row"><button class="btn" data-plan="90">Start a plan</button><button class="btn brand" data-act="new">New goal</button></div></div>
+  <div class="row" style="margin-bottom:20px">${[['all', 'All'], ['plans', 'Plans'], ['goals', 'Goals'], ['locked', 'Locked'], ['unlocked', 'Unlocked'], ['kept', 'Paid out'], ['broken', 'Broken']].map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-filter="${k}">${l}</button>`).join('')}</div>
+  ${list.length ? `<div class="items">${list.map(itemRow).join('')}</div>` : `<div class="clay empty"><b>Nothing here</b><p class="mute">No savings match this filter.</p></div>`}`;
 }
-function community() {
-  return `<div class="view"><div class="hello"><div><h1>Savers <em class="serif">on Uhodl</em></h1><p class="mute" style="margin-top:8px">The newest goals on the vault. Open any goal to send a gift.</p></div></div>
-  ${S.latest.length ? `<div class="list glass">${S.latest.map(lrow).join('')}</div>` : `<div class="empty glass"><b>Be the first saver</b></div>`}</div>`;
+function communityView() {
+  return `<div class="shd" style="margin-top:8px"><div><h1>Community</h1><p class="mute">The newest plans and goals on Uhodl. Open any goal to send a gift.</p></div></div>
+  ${S.latest.length ? `<div class="items">${S.latest.map(itemRow).join('')}</div>` : `<div class="clay empty"><b>Be the first saver</b></div>`}`;
 }
-function how() {
-  return `<div class="view"><div class="hello"><div><h1>How it <em class="serif">works</em></h1><p class="mute" style="margin-top:8px;max-width:56ch">The rules live in a Gno.land smart contract, so they apply the same to everyone and nobody can change them.</p></div></div>
-  <div class="steps">
-   <div class="step glass"><div class="n">1</div><h3>Set a goal</h3><p>Name it, pick a target in GNOT and how long to lock it, from a day to ten years.</p></div>
-   <div class="step glass"><div class="n">2</div><h3>Save any time</h3><p>Top up whenever you can. Save on consecutive days to grow a 🔥 streak. Friends can gift into your goal.</p></div>
-   <div class="step glass"><div class="n">3</div><h3>Collect when it unlocks</h3><p>Withdraw everything you saved, plus your share of the community pool.</p></div>
-   <div class="step glass r"><div class="n">!</div><h3>Can't wait?</h3><p>Break the lock and get 90% back. The other 10% is shared with the savers who kept their locks.</p></div>
-  </div>
-  <p class="mute small" style="margin-top:16px"><a href="/project">Read how it works under the hood →</a></p></div>`;
-}
-
 function goalPage(g) {
-  const [k, label] = state(g);
-  const mineG = S.addr && S.addr === g.owner, s = Math.max(0, g.unlockAt - nowChain());
+  const [k, label] = state(g), [bg, fg] = colors(g);
+  const mine = S.addr && S.addr === g.owner, s = Math.max(0, g.unlockAt - nowChain());
   const pen = Math.floor(g.balance * (S.stats ? S.stats.penaltyBps : 1000) / 10000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   let acts = '';
   if (g.status === 'active' && k === 'locked') {
-    acts += `<div class="card glass"><h3>${mineG ? 'Add to your savings' : 'Gift to this goal'}</h3><p class="mute small">${mineG ? 'Every deposit stays locked until ' + esc(date(g.unlockAt)) + '.' : 'Your gift goes to ' + esc(short(g.owner)) + ' when the lock ends.'}</p>
-     <div class="row" style="margin:10px 0">${[1, 5, 10, 25].map(a => `<button class="chip" data-amt="${a}">${a} GNOT</button>`).join('')}</div>
-     <div class="row"><input id="damt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Amount in GNOT" style="flex:1;min-width:130px"><button class="btn acc" data-act="deposit">${mineG ? 'Save' : 'Send gift'}</button></div></div>
-     <div class="card glass"><h3>Share</h3><p class="mute small">Friends and family can gift into this goal from its link.</p><button class="btn lite" data-act="share">Copy goal link</button></div>`;
-    if (mineG) acts += `<div class="card glass"><h3>Lock it longer</h3><div class="row" style="margin-top:8px">${[7, 30, 90].map(d => `<button class="chip" data-extend="${d}">+${d} days</button>`).join('')}</div></div>
-     <div class="card glass"><h3>Need it now?</h3><p class="mute small">Breaking the lock returns ${esc(gnot(g.balance - pen))} and gives ${esc(gnot(pen))} to the savers who kept theirs.</p><button class="btn warn" data-act="break">Break the lock early</button></div>`;
+    acts += `<div class="clay pad"><h3>${mine ? 'Add money' : 'Send a gift'}</h3><p class="mute small">${g.plan ? 'Top-ups earn the plan rate for the days left.' : mine ? 'Stays locked until ' + esc(date(g.unlockAt)) + '.' : 'Your gift goes to ' + esc(short(g.owner)) + ' when the lock ends.'}</p>
+     <div class="row" style="margin:12px 0">${[1, 5, 10, 25].map(a => `<button class="chip" data-amt="${a}">${a} GNOT</button>`).join('')}</div>
+     <div class="row"><input id="damt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Amount in GNOT" style="flex:1;min-width:140px"><button class="btn brand" data-act="deposit">${mine ? 'Save' : 'Send gift'}</button></div></div>
+     <div class="clay pad"><h3>Share</h3><p class="mute small">Family and friends can gift into this from its link.</p><button class="btn" data-act="share">Copy link</button></div>`;
+    if (mine && !g.plan) acts += `<div class="clay pad"><h3>Lock it longer</h3><div class="row" style="margin-top:10px">${[7, 30, 90].map(x => `<button class="chip" data-extend="${x}">+${x} days</button>`).join('')}</div></div>`;
+    if (mine) acts += `<div class="clay pad"><h3>Need it now?</h3><p class="mute small">Breaking early returns ${esc(gnot(g.balance - pen))}${g.reward ? ' and cancels your ' + esc(gnot(g.reward)) + ' return' : ''}.</p><button class="btn soft-coral" data-act="break">Break early</button></div>`;
   } else if (g.status === 'active') {
-    acts += mineG ? `<div class="card glass"><h3>🎉 Your lock has ended</h3><p class="mute">You kept your promise. Collect everything, plus your pool bonus.</p><button class="btn acc" style="width:100%;min-height:52px" data-act="withdraw">Withdraw ${esc(gnot(g.balance + g.pendingBonus))}</button></div>`
-      : `<div class="card glass"><h3>Unlocked</h3><p class="mute">Only the owner can withdraw this goal.</p></div>`;
-  } else {
-    acts += g.status === 'kept'
-      ? `<div class="card glass"><h3>✅ Lock kept</h3><div class="sum"><div><span>Saved and withdrawn</span><b>${esc(gnot(g.paidOut))}</b></div><div><span>Pool bonus</span><b>${esc(gnot(g.bonus))}</b></div><div><span>Closed</span><b>${esc(date(g.closedAt))}</b></div></div></div>`
-      : `<div class="card glass"><h3>💔 Lock broken early</h3><div class="sum"><div><span>Paid back</span><b>${esc(gnot(g.paidOut))}</b></div><div><span>Given to the pool</span><b>${esc(gnot(g.penalty + g.forfeit))}</b></div><div><span>Closed</span><b>${esc(date(g.closedAt))}</b></div></div></div>`;
+    acts += mine ? `<div class="clay pad"><h3>Your money is ready</h3><p class="mute">You kept your promise. Collect everything.</p><button class="btn brand wide" data-act="withdraw">Withdraw ${esc(gnot(payout(g)))}</button></div>`
+      : `<div class="clay pad"><h3>Unlocked</h3><p class="mute">Only the owner can withdraw.</p></div>`;
   }
-  return `<div class="view">
-  <div class="hello"><div><span class="pillnote glass"><span class="pill ${k}" style="padding:0;background:none">${label}</span> · Goal #${g.id} · by ${mineG ? 'you' : esc(short(g.owner))}</span>
-   <h1>${esc(g.name)}</h1></div><a class="btn lite" href="#">← Dashboard</a></div>
-  <div class="gpage">
-   <div>
-    <div class="card glass">
-     <div class="bigring">${ringFor(g, 240, 20)}<div class="c"><b>${esc(gnot(g.status === 'active' ? g.balance : g.paidOut + g.bonus))}</b><span>of ${esc(gnot(g.target, 0))} · ${k === 'kept' ? 'done' : pct(g) + '%'}</span></div></div>
-     ${pct(g) >= 100 && g.status === 'active' ? '<p style="text-align:center;font-weight:700">🎯 Target reached! Keep holding until the unlock date.</p>' : ''}
-     <div class="facts">
-      <div><span>Unlocks</span><b>${esc(date(g.unlockAt))}</b></div>
-      <div><span>Started</span><b>${esc(date(g.createdAt))}</b></div>
-      <div><span>Streak</span><b>🔥 ${plural(g.streak, 'day')}</b></div>
-      <div><span>Deposits</span><b>${g.deposits}${g.gifts ? ' + ' + plural(g.gifts, 'gift') : ''}</b></div>
-      <div><span>Best streak</span><b>${plural(g.bestStreak, 'day')}</b></div>
-      <div><span>Pool bonus</span><b>${esc(gnot(g.status === 'active' ? g.pendingBonus : g.bonus))}</b></div>
+  const closed = g.status === 'kept'
+    ? `<div class="sum"><div><span>Savings returned</span><b>${esc(gnot(g.paidOut))}</b></div><div><span>Plan return</span><b class="gain">+${esc(gnot(g.reward))}</b></div><div><span>Pool bonus</span><b class="gain">+${esc(gnot(g.bonus))}</b></div><div><span>Paid on</span><b>${esc(date(g.closedAt))}</b></div></div>`
+    : g.status === 'broken'
+    ? `<div class="sum"><div><span>Paid back</span><b>${esc(gnot(g.paidOut))}</b></div><div><span>Penalty</span><b>${esc(gnot(g.penalty + g.forfeit))}</b></div>${g.rewardForfeit ? `<div><span>Return cancelled</span><b>${esc(gnot(g.rewardForfeit))}</b></div>` : ''}<div><span>Closed on</span><b>${esc(date(g.closedAt))}</b></div></div>` : '';
+  return `<a class="back" href="#goals">← My savings</a>
+  <div class="gp">
+   <div class="clay pad">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="row"><span class="bub" style="background:${bg};color:${fg}">${g.plan ? I.plan : I.goal}</span><span><h2>${esc(g.name)}</h2><span class="mute small">${g.plan ? g.plan + '-day plan at ' + pctTxt(g.rateBps) : 'Savings goal'} · #${g.id} · ${mine ? 'yours' : esc(short(g.owner))}</span></span></span><span class="badge b-${k}">${label}</span></div>
+    <div class="mute small">${g.status === 'active' ? 'Saved so far' : 'Total paid out'}</div>
+    <div class="big num">${esc(gnot(g.status === 'active' ? g.balance : payout(g)))}</div>
+    ${g.status === 'active' ? `
+     ${!g.plan && g.target ? `<div class="prog clay-in" style="height:16px;margin-top:14px"><i style="width:${pct(g)}%"></i></div><div class="small mute" style="margin-top:6px">${pct(g)}% of ${esc(gnot(g.target, 0))}</div>` : ''}
+     <div class="count">${k === 'locked' ? `<div class="clay-in"><b class="num">${d}</b><span>days</span></div><div class="clay-in"><b class="num">${h}</b><span>hours</span></div><div class="clay-in"><b class="num">${m}</b><span>minutes</span></div>` : ''}</div>
+     <div class="split">
+      <div class="fact clay-in"><span>${g.plan ? 'Plan return' : 'Target'}</span><b class="num ${g.plan ? 'gain' : ''}">${g.plan ? '+' + esc(gnot(g.reward)) : esc(gnot(g.target, 0))}</b></div>
+      <div class="fact clay-in"><span>Pool bonus</span><b class="num gain">+${esc(gnot(g.pendingBonus))}</b></div>
+      <div class="fact clay-in"><span>${k === 'locked' ? 'Unlocks' : 'Unlocked'}</span><b>${esc(date(g.unlockAt))}</b></div>
+      <div class="fact clay-in"><span>You'll receive</span><b class="num">${esc(gnot(payout(g)))}</b></div>
      </div>
-    </div>
+     <div class="row small mute" style="margin-top:14px"><span>${I.flame.replace('<svg', '<svg width="16" height="16"')}</span><span>${plural(g.streak, 'day')} streak · ${plural(g.deposits, 'deposit')}${g.gifts ? ' · ' + plural(g.gifts, 'gift') : ''}</span></div>`
+    : closed}
    </div>
-   <div>
-    ${g.status === 'active' ? `<div class="mon"><div class="hd"><b>${k === 'locked' ? 'Unlocks in' : 'Unlocked'}</b><span class="livetag">LIVE</span></div><div class="tiles" id="mcount">${countTiles(s)}</div><p style="color:#c8ccf5;font-size:13px;margin:10px 0 0;text-align:center">${esc(date(g.unlockAt))}</p></div>` : ''}
-    <div class="acts">${acts}</div>
-   </div>
-  </div></div>`;
-}
-
-function tick() {
-  const el = $('mcount'); if (!el) return;
-  const g = S.goal || null;
-  let target = g ? g.unlockAt : null;
-  if (!g) {
-    const pool = (S.addr ? S.mine : S.latest).filter(x => x.status === 'active').sort((a, b) => a.unlockAt - b.unlockAt).slice(0, 3);
-    const x = pool[Math.min(S.mon, pool.length - 1)]; if (x) target = x.unlockAt;
-  }
-  if (target) el.innerHTML = countTiles(Math.max(0, target - nowChain()));
-  $('clock').textContent = 'Onyx · ' + new Date(nowChain() * 1000).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+   <div class="acts">${acts || `<div class="clay pad"><h3>${g.status === 'kept' ? 'Plan complete' : 'Closed'}</h3><p class="mute">Started ${esc(date(g.createdAt))}.</p><button class="btn brand" data-plan="90">Start another plan</button></div>`}</div>
+  </div>`;
 }
 
 // ---------- router ----------
 async function route() {
-  const h = location.hash.slice(1);
-  const m = /^goal-(\d+)$/.exec(h);
-  $('side').classList.remove('open');
+  const h = location.hash.slice(1), m = /^goal-(\d+)$/.exec(h);
+  drawChrome();
   if (m) {
-    try { S.goal = await view('json/goal/' + m[1]); $('app').innerHTML = goalPage(S.goal); $('here').textContent = S.goal.name.length > 24 ? S.goal.name.slice(0, 23) + '…' : S.goal.name; }
-    catch (e) { S.goal = null; $('app').innerHTML = `<div class="view"><div class="empty glass"><b>Goal not found</b><p class="mute">${esc(e.message)}</p><a class="btn lite" href="#">← Dashboard</a></div></div>`; }
-  } else {
-    S.goal = null;
-    const v = { mine: [mine, 'My goals'], community: [community, 'Community'], how: [how, 'How it works'] }[h] || [home, 'Dashboard'];
-    $('app').innerHTML = v[0](); $('here').textContent = v[1];
+    try { S.goal = await view('json/goal/' + m[1]); $('app').innerHTML = goalPage(S.goal); }
+    catch (e) { S.goal = null; $('app').innerHTML = `<div class="clay empty"><b>Not found</b><p class="mute">${esc(e.message)}</p><a class="btn" href="#">Home</a></div>`; }
+    window.scrollTo(0, 0); return;
   }
-  drawSide(); tick();
+  S.goal = null;
+  $('app').innerHTML = ({ plans: plansView, goals: goalsView, community: communityView }[h] || home)();
 }
 
-// ---------- ui helpers ----------
+// ---------- modals ----------
 function toast(msg, kind) {
   const t = document.createElement('div');
   t.className = 'tst' + (kind === 'err' ? ' err' : kind === 'ok' ? ' ok' : '');
@@ -627,49 +528,70 @@ function toast(msg, kind) {
 function openModal(html) { $('mbox').innerHTML = html; $('modal').classList.add('open'); const f = $('mbox').querySelector('input,button'); if (f) f.focus(); }
 function closeModal() { $('modal').classList.remove('open'); }
 function installModal() {
-  openModal(`<h3>Install the Adena wallet</h3><p class="mute">Uhodl uses Adena, the wallet for Gno.land.</p>
-  <ol class="mute" style="padding-left:20px"><li>Get Adena at <a href="https://adena.app" target="_blank" rel="noopener">adena.app</a></li><li>Get free test GNOT at <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a> (choose Onyx)</li><li>Refresh this page and connect</li></ol>
-  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn lite" data-act="close">Close</button></div>`);
+  openModal(`<h3>Get the Adena wallet</h3><p class="mute">Uhodl uses Adena, the wallet for Gno.land.</p>
+  <ol class="mute" style="padding-left:20px"><li>Install it from <a href="https://adena.app" target="_blank" rel="noopener">adena.app</a></li><li>Get free test GNOT at <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a> (choose Onyx)</li><li>Refresh this page and connect</li></ol>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="close">Close</button></div>`);
 }
-let form = { name: '', target: '', days: 30, first: '' };
-function newModal() {
-  openModal(`<h3>Start a <em class="serif">goal</em></h3><p class="mute">What are you saving for?</p>
-  <form id="gform" novalidate style="margin-top:14px">
-   <div class="field"><label for="fname">Goal name</label><input id="fname" type="text" maxlength="48" placeholder="New laptop" value="${esc(form.name)}" autocomplete="off"></div>
-   <div class="field"><label for="ftarget">Target (GNOT)</label><input id="ftarget" type="number" min="1" step="1" inputmode="numeric" placeholder="50" value="${esc(form.target)}"></div>
-   <div class="field"><label>Lock it for</label><div class="row" id="dchips">${[7, 30, 90, 180, 365].map(d => `<button type="button" class="chip${Number(form.days) === d ? ' on' : ''}" data-days="${d}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
-    <div class="row" style="margin-top:8px"><input id="fdays" type="number" min="1" max="3650" inputmode="numeric" value="${esc(form.days)}" style="max-width:110px" aria-label="Lock days"><span class="mute small">days · unlocks <b id="funlock">${esc(date(nowChain() + (Number(form.days) || 0) * 86400))}</b></span></div></div>
-   <div class="field"><label for="ffirst">First deposit (GNOT, optional)</label><input id="ffirst" type="number" min="0" step="0.1" inputmode="decimal" placeholder="5" value="${esc(form.first)}"><div class="hint">Minimum 0.1 GNOT. You can add more any time.</div></div>
-   <div class="row" style="justify-content:flex-end"><button type="button" class="btn lite" data-act="close">Cancel</button><button class="btn acc" type="submit">🔒 Lock it in</button></div>
+let pf = { days: 90, amount: '', name: '' };
+function planModal(days) {
+  pf.days = days || pf.days;
+  openModal(`<h3>Start a plan</h3><p class="mute">Fixed term, fixed return.</p>
+  <form id="pform" novalidate style="margin-top:16px">
+   <div class="field"><label>How long?</label><div class="row" id="pdays">${plans().map(p => `<button type="button" class="chip${p.days === pf.days ? ' on' : ''}" data-pdays="${p.days}" ${p.rateBps ? '' : 'disabled'}>${p.days} days · ${pctTxt(p.rateBps)}</button>`).join('')}</div></div>
+   <div class="field"><label for="pamt">How much? (GNOT)</label><input id="pamt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="100" value="${esc(pf.amount)}"></div>
+   <div class="field"><label for="pname">Name it (optional)</label><input id="pname" type="text" maxlength="48" placeholder="${esc(pf.days + '-day plan')}" value="${esc(pf.name)}" autocomplete="off"></div>
+   <div class="preview clay-in" id="ppreview"></div>
+   <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn brand" type="submit">Lock it in</button></div>
   </form>`);
+  planPreview();
+}
+function planPreview() {
+  const el = $('ppreview'); if (!el) return;
+  const p = plans().find(x => x.days === pf.days) || plans()[0];
+  const a = Number(pf.amount) || 0, r = Math.floor(a * U * p.rateBps / 10000);
+  const over = a > 0 && a * U > p.maxDeposit;
+  el.innerHTML = a > 0
+    ? `You lock <b>${esc(gnot(a * U))}</b> until ${esc(date(nowChain() + p.days * 86400))} and get back <b class="gain">${esc(gnot(a * U + r))}</b>.${over ? `<div style="color:var(--coral);margin-top:6px">The reward pool can cover up to ${esc(gnot(p.maxDeposit, 0))} right now.</div>` : ''}`
+    : `Enter an amount to see what you'll get back. Minimum 0.1 GNOT.`;
+}
+let gf = { name: '', target: '', days: 30, first: '' };
+function goalModal() {
+  openModal(`<h3>New goal</h3><p class="mute">Save toward something of your own. Goals share in penalties but have no fixed return.</p>
+  <form id="gform" novalidate style="margin-top:16px">
+   <div class="field"><label for="fname">What are you saving for?</label><input id="fname" type="text" maxlength="48" placeholder="New laptop" value="${esc(gf.name)}" autocomplete="off"></div>
+   <div class="field"><label for="ftarget">Target (GNOT)</label><input id="ftarget" type="number" min="1" step="1" inputmode="numeric" placeholder="50" value="${esc(gf.target)}"></div>
+   <div class="field"><label>Lock it for</label><div class="row" id="dchips">${[7, 30, 90, 180, 365].map(d => `<button type="button" class="chip${Number(gf.days) === d ? ' on' : ''}" data-days="${d}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div><div class="hint">Unlocks <b id="funlock">${esc(date(nowChain() + gf.days * 86400))}</b></div></div>
+   <div class="field"><label for="ffirst">First deposit (GNOT, optional)</label><input id="ffirst" type="number" min="0" step="0.1" inputmode="decimal" placeholder="5" value="${esc(gf.first)}"></div>
+   <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn brand" type="submit">Create goal</button></div>
+  </form>`);
+}
+function fundModal() {
+  openModal(`<h3>Add to the reward pool</h3><p class="mute">Coins you add pay savers' plan returns. Anyone can add to the pool. Only coins that nobody has been promised can ever be taken back, and only by the Uhodl admin.</p>
+  <form id="fform" novalidate style="margin-top:16px"><div class="field"><label for="famt">Amount (GNOT)</label><input id="famt" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="20"></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn brand" type="submit">Add to pool</button></div></form>`);
 }
 function breakModal(g) {
   const pen = Math.floor(g.balance * (S.stats ? S.stats.penaltyBps : 1000) / 10000);
-  openModal(`<h3>Break the lock on “${esc(g.name)}”?</h3><p class="mute">This can't be undone.</p>
-  <div class="sum"><div><span>You get back now</span><b>${esc(gnot(g.balance - pen))}</b></div><div><span>Penalty to the pool (10%)</span><b style="color:var(--rose)">−${esc(gnot(pen))}</b></div>${g.pendingBonus > 0 ? `<div><span>Pool bonus you give up</span><b style="color:var(--rose)">−${esc(gnot(g.pendingBonus))}</b></div>` : ''}<div><span>If you wait until ${esc(date(g.unlockAt))}</span><b style="color:#14b885">${esc(gnot(g.balance + g.pendingBonus))}</b></div></div>
-  <label class="check"><input type="checkbox" id="agree"> I understand I lose ${esc(gnot(pen + g.pendingBonus))}.</label>
-  <div class="row" style="justify-content:flex-end"><button class="btn lite" data-act="close">Keep holding</button><button class="btn rose" id="dobreak" disabled>Break the lock</button></div>`);
-}
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('uhodl-theme', t); } catch {}
-  drawSide();
+  openModal(`<h3>Break “${esc(g.name)}” early?</h3><p class="mute">This can't be undone.</p>
+  <div class="sum"><div><span>You get back now</span><b>${esc(gnot(g.balance - pen))}</b></div><div><span>Penalty (10%)</span><b style="color:var(--coral)">−${esc(gnot(pen))}</b></div>${g.reward ? `<div><span>Plan return cancelled</span><b style="color:var(--coral)">−${esc(gnot(g.reward))}</b></div>` : ''}${g.pendingBonus ? `<div><span>Pool bonus given up</span><b style="color:var(--coral)">−${esc(gnot(g.pendingBonus))}</b></div>` : ''}<div><span>If you wait until ${esc(date(g.unlockAt))}</span><b class="gain">${esc(gnot(payout(g)))}</b></div></div>
+  <label class="check"><input type="checkbox" id="agree"> I understand I'll get ${esc(gnot(g.balance - pen))} instead of ${esc(gnot(payout(g)))}.</label>
+  <div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Keep saving</button><button class="btn coral" id="dobreak" disabled>Break early</button></div>`);
 }
 
 // ---------- events ----------
 document.addEventListener('click', async e => {
-  const b = e.target.closest('button,[data-act],#night'); if (!b) return;
+  const b = e.target.closest('button'); if (!b) return;
   if (['cbtn', 'cbtn2', 'cbtn3'].includes(b.id)) return connect();
   if (b.id === 'dbtn') return disconnect();
-  if (b.id === 'fold') { S.mini = !S.mini; try { localStorage.setItem('uhodl-mini', S.mini ? '1' : ''); } catch {} return drawSide(); }
-  if (b.id === 'night') return setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  if (b.id === 'menu') return $('side').classList.toggle('open');
+  if (b.id === 'theme') { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('uhodl-theme', t); } catch {} return drawChrome(); }
   const a = b.dataset.act;
-  if (a === 'new') return newModal();
   if (a === 'close') return closeModal();
-  if (b.dataset.mon) { S.mon = Number(b.dataset.mon); return route(); }
+  if (a === 'new') return goalModal();
+  if (a === 'fund') return fundModal();
+  if (b.dataset.plan) return planModal(Number(b.dataset.plan));
+  if (b.dataset.pdays) { pf.days = Number(b.dataset.pdays); document.querySelectorAll('#pdays .chip').forEach(c => c.classList.toggle('on', c === b)); $('pname').placeholder = pf.days + '-day plan'; return planPreview(); }
+  if (b.dataset.days) { gf.days = Number(b.dataset.days); document.querySelectorAll('#dchips .chip').forEach(c => c.classList.toggle('on', c === b)); $('funlock').textContent = date(nowChain() + gf.days * 86400); return; }
   if (b.dataset.filter) { S.filter = b.dataset.filter; return route(); }
-  if (b.dataset.days) { form.days = Number(b.dataset.days); $('fdays').value = form.days; syncForm(); document.querySelectorAll('#dchips .chip').forEach(c => c.classList.toggle('on', c === b)); return; }
   if (b.dataset.amt) { $('damt').value = b.dataset.amt; $('damt').focus(); return; }
   const g = S.goal;
   if (b.dataset.extend && g) return tx('ExtendLock', [g.id, b.dataset.extend], 0, `Extending by ${b.dataset.extend} days`);
@@ -680,59 +602,56 @@ document.addEventListener('click', async e => {
   }
   if (a === 'withdraw' && g) return tx('Withdraw', [g.id], 0, 'Withdrawing');
   if (a === 'break' && g) return breakModal(g);
-  if (b.id === 'dobreak' && g) { closeModal(); return tx('BreakEarly', [g.id], 0, 'Breaking the lock'); }
+  if (b.id === 'dobreak' && g) { closeModal(); return tx('BreakEarly', [g.id], 0, 'Breaking early'); }
   if (a === 'share' && g) {
     const url = location.origin + location.pathname + '#goal-' + g.id;
     try { await navigator.clipboard.writeText(url); toast('Link copied', 'ok'); } catch { toast(url, 'ok'); }
   }
 });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal(); $('side').classList.remove('open'); }
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('find').focus(); }
-  if (e.target.id === 'night' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
-  if (e.target.id === 'find' && e.key === 'Enter') {
-    const q = e.target.value.trim().replace(/^#/, ''); if (!q) return;
-    if (/^\d+$/.test(q)) { location.hash = 'goal-' + q; e.target.value = ''; return; }
-    const hit = [...S.mine, ...S.latest].find(g => g.name.toLowerCase().includes(q.toLowerCase()));
-    if (hit) { location.hash = 'goal-' + hit.id; e.target.value = ''; } else toast('No goal matches “' + q + '”', 'err');
-  }
-});
 document.addEventListener('change', e => { if (e.target.id === 'agree') $('dobreak').disabled = !e.target.checked; });
 document.addEventListener('input', e => {
-  const id = e.target.id;
-  if (id === 'fname') form.name = e.target.value;
-  if (id === 'ftarget') form.target = e.target.value;
-  if (id === 'ffirst') form.first = e.target.value;
-  if (id === 'fdays') { form.days = e.target.value; document.querySelectorAll('#dchips .chip').forEach(c => c.classList.toggle('on', Number(c.dataset.days) === Number(form.days))); syncForm(); }
+  const id = e.target.id, v = e.target.value;
+  if (id === 'pamt') { pf.amount = v; planPreview(); }
+  if (id === 'pname') pf.name = v;
+  if (id === 'fname') gf.name = v;
+  if (id === 'ftarget') gf.target = v;
+  if (id === 'ffirst') gf.first = v;
 });
-function syncForm() { const u = $('funlock'); if (u) u.textContent = date(nowChain() + (Number(form.days) || 0) * 86400); }
 document.addEventListener('submit', async e => {
-  if (e.target.id !== 'gform') return;
   e.preventDefault();
-  const name = form.name.trim(), target = Math.floor(Number(form.target)), days = Math.floor(Number(form.days)), first = Number(form.first || 0);
-  if (!name) return toast('Give your goal a name', 'err');
-  if (!(target >= 1)) return toast('Set a target of at least 1 GNOT', 'err');
-  if (!(days >= 1 && days <= 3650)) return toast('Lock between 1 and 3650 days', 'err');
-  if (first && first < 0.1) return toast('The first deposit must be at least 0.1 GNOT', 'err');
-  closeModal();
-  const ok = await tx('CreateGoal', [name, target, days], first * U, `Creating “${name}”`);
-  if (ok) {
-    form = { name: '', target: '', days: 30, first: '' };
-    const newest = S.mine.find(g => g.name === name && g.status === 'active');
-    if (newest) location.hash = 'goal-' + newest.id;
-  } else newModal();
+  const id = e.target.id;
+  if (id === 'pform') {
+    const a = Number(pf.amount), name = pf.name.trim() || pf.days + '-day plan';
+    if (!(a >= 0.1)) return toast('Enter at least 0.1 GNOT', 'err');
+    closeModal();
+    const ok = await tx('StartPlan', [name, pf.days], a * U, `Starting your ${pf.days}-day plan`);
+    if (ok) { pf = { days: pf.days, amount: '', name: '' }; const n = S.mine.find(g => g.name === name && g.status === 'active'); if (n) location.hash = 'goal-' + n.id; }
+    else planModal();
+  }
+  if (id === 'gform') {
+    const name = gf.name.trim(), target = Math.floor(Number(gf.target)), first = Number(gf.first || 0);
+    if (!name) return toast('Name your goal', 'err');
+    if (!(target >= 1)) return toast('Set a target of at least 1 GNOT', 'err');
+    if (first && first < 0.1) return toast('The first deposit must be at least 0.1 GNOT', 'err');
+    closeModal();
+    const ok = await tx('CreateGoal', [name, target, gf.days], first * U, `Creating “${name}”`);
+    if (ok) { gf = { name: '', target: '', days: 30, first: '' }; const n = S.mine.find(g => g.name === name && g.status === 'active'); if (n) location.hash = 'goal-' + n.id; }
+    else goalModal();
+  }
+  if (id === 'fform') {
+    const a = Number($('famt').value);
+    if (!(a >= 0.1)) return toast('Enter at least 0.1 GNOT', 'err');
+    closeModal();
+    await tx('FundRewards', [], a * U, `Adding ${gnot(a * U)} to the pool`);
+  }
 });
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('hashchange', route);
 
 // ---------- start ----------
 (async () => {
-  try {
-    const t = localStorage.getItem('uhodl-theme');
-    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    S.mini = localStorage.getItem('uhodl-mini') === '1';
-  } catch { document.documentElement.dataset.theme = 'light'; }
-  drawSide();
+  drawChrome();
   await loadStats();
   route();
   let auto = false;
@@ -743,7 +662,6 @@ window.addEventListener('hashchange', route);
       try { adena.On('changedAccount', () => S.addr && connect(true)); adena.On('changedNetwork', () => S.addr && connect(true)); } catch {}
     }
   }, 600);
-  setInterval(tick, 15000);
   setInterval(async () => {
     const busy = $('modal').classList.contains('open') || (document.activeElement && /INPUT/.test(document.activeElement.tagName));
     if (!document.hidden && !S.goal && !busy) { await loadStats(); if (S.addr) await loadAccount(); route(); }
