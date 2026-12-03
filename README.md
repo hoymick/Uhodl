@@ -8,6 +8,7 @@ Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
 - **Realm:** `gno.land/r/<address>/uhodl/v1` on Onyx (`onyx-1`). *Fill in after deploying.*
 - **Live page:** `https://onyx.testnets.gno.land/r/<address>/uhodl/v1`
+- **Project page:** https://uhodl.pages.dev
 - **Demo video:** *link*
 
 ---
