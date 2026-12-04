@@ -1,3 +1,5 @@
+<p><img src="site/brand/uhodl-logo.svg" alt="Uhodl" height="72"></p>
+
 # 🔒 Uhodl
 
 **Lock your GNOT in a realm. Hodl till it's time.**

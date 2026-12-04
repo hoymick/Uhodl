@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#4A4FE0">
+<meta property="og:image" content="https://uhodl.pages.dev/brand/uhodl-mark-1024.png">
 <title>Uhodl · Save it. Lock it. Hodl it.</title>
 <meta name="description" content="Uhodl is a savings app on Gno.land. Lock GNOT in a 30, 60 or 90-day plan and earn a fixed return, or save toward your own goals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +45,8 @@ p{margin:0 0 10px}
 header.top{padding:18px 0 8px}
 .bar{display:flex;align-items:center;gap:14px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:var(--ink);text-decoration:none}
-.logo .b{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:var(--brand);color:#fff;box-shadow:6px 6px 14px var(--lo),-4px -4px 10px var(--hi),inset 3px 3px 6px rgba(255,255,255,.35),inset -4px -4px 8px rgba(0,0,30,.25)}
+.logo .b img{display:block;width:44px;height:44px;border-radius:16px}
+.logo .b{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:var(--brand);overflow:hidden;color:#fff;box-shadow:6px 6px 14px var(--lo),-4px -4px 10px var(--hi),inset 3px 3px 6px rgba(255,255,255,.35),inset -4px -4px 8px rgba(0,0,30,.25)}
 .tabs{display:flex;gap:6px;padding:6px;margin-left:10px}
 .tabs a{padding:9px 16px;border-radius:16px;color:var(--mute);text-decoration:none;font-weight:800;font-size:15px}
 .tabs a.on{background:var(--surface);color:var(--ink);box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi),inset 2px 2px 4px var(--in-hi)}
@@ -175,7 +181,7 @@ footer .row{justify-content:space-between}
 </head>
 <body>
 <header class="top"><div class="wrap bar">
- <a class="logo" href="#"><span class="b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 4v9a5 5 0 0 0 10 0V4"/></svg></span>Uhodl</a>
+ <a class="logo" href="#"><span class="b"><img src="/favicon.svg" alt="" width="44" height="44"></span>Uhodl</a>
  <nav class="tabs clay-in" id="tabs"></nav>
  <span class="spacer"></span>
  <button class="round clay" id="theme" aria-label="Switch light or dark"></button>
