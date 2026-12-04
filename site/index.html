@@ -412,7 +412,7 @@ function home() {
     ? `<div><div class="lbl">Your savings</div><div class="big num">${esc(num(saved))} <small>GNOT</small></div>
        <div class="meta"><div><span>Returns on the way</span><b class="num">+${esc(num(ret))}</b></div><div><span>Pool bonus</span><b class="num">+${esc(num(bonus))}</b></div><div><span>Wallet</span><b class="num">${S.bal == null ? '–' : esc(num(S.bal, 1))}</b></div></div>
        <div class="row"><button class="btn" data-plan="90">Start a plan</button><button class="btn ghost" data-act="new">New goal</button></div></div>`
-    : `<div><h1>Save it. Lock it. Hodl it.</h1><p style="margin:12px 0 22px">Lock GNOT in a 30, 60 or 90-day plan and earn a fixed return, or save toward something of your own. Nobody can take it out early, not even you.</p>
+    : `<div><h1>Save it. Lock it. Hodl it.</h1><p style="margin:12px 0 22px">Lock GNOT in a 30, 60 or 90-day plan and earn a fixed return, or save toward something of your own. Leave early and 10% goes to the savers who held on.</p>
        <div class="row"><button class="btn" id="cbtn2">Connect wallet</button><a class="btn ghost" href="#plans">See the plans</a></div></div>`;
   return `${missing}
   <section class="hero">${hero}<div class="art">${clayArt()}</div></section>
