@@ -6,7 +6,7 @@
 
 Uhodl is a savings app on Gno.land, in the spirit of locked savings apps like PiggyVest's Safelock: lock GNOT in a **30, 60 or 90-day plan** and earn a **fixed 2%, 5% or 8% return**, or save toward goals of your own.
 
-Uhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date, and save into it whenever you like. The realm holds the coins, and nobody can take them out early, not even you. If you really can't wait, you can break the lock, but 10% of your savings goes to the people who kept theirs.
+Uhodl is a personal savings vault on Gno.land. Set a goal, lock it until a date, and save into it whenever you like. The realm holds the coins until the unlock date. If you really can't wait, you can break the lock early: you get 90% back, and the 10% penalty goes to the savers who kept theirs.
 
 Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
@@ -15,7 +15,7 @@ Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 - **Live realm pages (gnoweb):** https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4 · https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar
 - **Web app:** https://uhodl.pages.dev (connect with the Adena wallet)
 - **Project page:** https://uhodl.pages.dev/project.html
-- **Demo video:** *link*
+- **Demo video:** https://uhodl.pages.dev/demo.mp4 (2 min, real testnet transactions)
 
 ---
 
