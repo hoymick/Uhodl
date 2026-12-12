@@ -25,7 +25,7 @@ Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
 | | Network | Path | Deploy tx |
 |---|---|---|---|
-| Uhodl | mainnet `gnoland-1` | [`gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1`](https://gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1) | `c25ace5e…48061b` (block 2231121) |
+| Uhodl | mainnet `gnoland-1` | [`gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1`](https://gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1) | `6247b2b9…9d3bdc` (block 2235236) |
 | Gift Jar | mainnet `gnoland-1` | [`gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar`](https://gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar) | `1dc28093…b89419` |
 | Uhodl v4 (pre-Proof of HODL) | testnet `onyx-1` | [`…/uhodl/v4`](https://onyx.testnets.gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4) | `HC+5/P8K…` (block 1605202) |
 
