@@ -39,6 +39,7 @@ rm -f "$BUILD"/*_test.gno
 sed -i.bak \
   -e "s#gno.land/r/uhodl/giftjar#${PKGPATH}#g" \
   -e "s#gno.land/r/uhodl/v0#${UHODL_PATH}#g" \
+  -e "s#g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw#${ADDR}#g" \
   "$BUILD"/*.gno "$BUILD"/gnomod.toml
 rm -f "$BUILD"/*.bak
 

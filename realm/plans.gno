@@ -1,7 +1,6 @@
 package uhodl
 
 import (
-	"chain/runtime/unsafe"
 	"strconv"
 	"time"
 )
@@ -38,8 +37,10 @@ var (
 )
 
 func init() {
-	// The account that deploys the realm administers the reward pool.
-	admin = unsafe.OriginCaller()
+	// The realm's creator administers the reward pool. Hardcoded because on
+	// an "inert" chain init() runs in the approver's transaction, so
+	// OriginCaller() would make the approver the admin.
+	admin = address("g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw")
 }
 
 // StartPlan opens a savings plan of 30, 60 or 90 days for the caller, saving
