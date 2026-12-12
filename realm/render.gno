@@ -14,6 +14,7 @@ import (
 //	""             home page with stats and the latest goals
 //	"goal/<id>"    one goal, with buttons to save, withdraw or break
 //	"saver/<addr>" every goal of one saver
+//	"proof/<addr>" one saver's Proof of HODL, the credential other realms read
 func Render(path string) string {
 	path = strings.Trim(path, "/")
 	parts := strings.Split(path, "/")
@@ -32,6 +33,8 @@ func Render(path string) string {
 		return renderGoal(g)
 	case len(parts) == 2 && parts[0] == "saver":
 		return renderSaver(address(parts[1]))
+	case len(parts) == 2 && parts[0] == "proof":
+		return renderProof(address(parts[1]))
 	case parts[0] == "json":
 		return renderJSON(parts)
 	}
@@ -65,6 +68,14 @@ func renderHome() string {
 	}
 	b.WriteString("\nReward pool: **" + fmtGnot(rewardPool) + "** available, " + fmtGnot(rewardReserved) + " reserved for savers. ")
 	b.WriteString("[Fund the reward pool](" + self.NewLink("FundRewards").URL() + ")\n\n")
+
+	b.WriteString("## Proof of HODL\n\n")
+	b.WriteString("Every lock is also a public credential. Any realm can ask Uhodl, live and in the same transaction, ")
+	b.WriteString("how much an address has locked and for how long, and whether it has ever broken a lock:\n\n")
+	b.WriteString("```go\nuhodl.HasLocked(addr, 10_000_000, 30) // ≥ 10 GNOT locked for ≥ 30 more days?\n")
+	b.WriteString("uhodl.Conviction(addr)               // GNOT-days still promised\nuhodl.Record(addr)                   // locks kept and broken, forever\n```\n\n")
+	b.WriteString("No oracle, no snapshot: break a lock and every realm that checks you sees it at once. ")
+	b.WriteString("See yours at `:proof/<your address>`.\n\n")
 
 	b.WriteString("## Start a goal\n\n")
 	b.WriteString("[**➕ Create a goal**](" + self.NewLink("CreateGoal").
@@ -112,7 +123,8 @@ func renderGoal(g *Goal) string {
 		b.WriteString(strconv.Itoa(g.Plan) + "-day plan at " + fmtBps(g.RateBps) + ". At the end you get **" + fmtGnot(g.Balance+g.Reward) + "** plus any pool bonus.\n\n")
 	} else if g.Status == Active {
 		b.WriteString("## " + fmtGnot(g.Balance) + " of " + fmtGnot(g.Target) + "\n\n")
-		b.WriteString("`" + bar(g, 20) + "` " + strconv.FormatInt(percent(g), 10) + "%\n\n")
+		b.WriteString(lockRing(g, now) + "\n\n")
+		b.WriteString("`" + bar(g, 20) + "` " + strconv.FormatInt(percent(g), 10) + "% saved (outer ring) · blue ring: time passed in the lock\n\n")
 		if g.Balance >= g.Target {
 			b.WriteString("🎯 **Target reached!** Keep holding until the unlock date.\n\n")
 		}
@@ -201,7 +213,35 @@ func renderSaver(owner address) string {
 			bar(g, 10) + " | " + fmtDate(g.UnlockAt) + " | " + statusBadge(g) + " |\n")
 	}
 	b.WriteString("\n**Locked now:** " + fmtGnot(locked) + " · **Locks kept:** " + strconv.FormatInt(kept, 10) +
-		" · **Locks broken:** " + strconv.FormatInt(broken, 10) + "\n")
+		" · **Locks broken:** " + strconv.FormatInt(broken, 10) + "\n\n")
+	b.WriteString("[🏅 Proof of HODL](" + realmPath() + ":proof/" + owner.String() + ")\n")
+	return b.String()
+}
+
+func renderProof(owner address) string {
+	if !owner.IsValid() {
+		return "# Not found\n\nThat is not an address.\n\n[← Back home](" + homeLink() + ")"
+	}
+	var b strings.Builder
+	b.WriteString("[← Uhodl](" + homeLink() + ")\n\n")
+	b.WriteString("# Proof of HODL\n\n")
+	b.WriteString(proofCard(owner) + "\n\n")
+	kept, broken, keptU, brokenU := Record(owner)
+	conv := Conviction(owner)
+	b.WriteString("| | |\n|---|---|\n")
+	b.WriteString("| Saver | " + saverMD(owner) + " |\n")
+	b.WriteString("| 🔒 Locked now | " + fmtGnot(LockedFor(owner, 0)) + " |\n")
+	b.WriteString("| 📆 Locked 30+ more days | " + fmtGnot(LockedFor(owner, 30)) + " |\n")
+	b.WriteString("| 💪 Conviction | " + strconv.FormatInt(conv, 10) + " GNOT-days · " + TierEmoji(tierFor(conv)) + " |\n")
+	b.WriteString("| ✅ Locks kept | " + strconv.Itoa(kept) + " (" + fmtGnot(keptU) + ") |\n")
+	b.WriteString("| 💔 Locks broken | " + strconv.Itoa(broken) + " (" + fmtGnot(brokenU) + ") |\n\n")
+	b.WriteString("Tiers: 🥉 " + strconv.FormatInt(TierBronze, 10) + " · 🥈 " + strconv.FormatInt(TierSilver, 10) +
+		" · 🥇 " + strconv.FormatInt(TierGold, 10) + " · 💎 " + strconv.FormatInt(TierDiamond, 10) + " GNOT-days. ")
+	b.WriteString("Conviction is each active goal's balance times its days left, so it falls as locks near their end ")
+	b.WriteString("and drops at once when a lock is broken.\n\n")
+	b.WriteString("### Use it in your realm\n\n```go\nimport uhodl \"" + selfPkgPath + "\"\n\n")
+	b.WriteString("if !uhodl.HasLocked(caller, 10_000_000, 30) {\n\tpanic(\"lock 10 GNOT for 30 days in Uhodl first\")\n}\n```\n\n")
+	b.WriteString("Machine-readable: `:json/proof/" + owner.String() + "`\n")
 	return b.String()
 }
 
@@ -216,13 +256,15 @@ func saverMD(a address) string {
 // self is this realm, for building transaction links; selfPath is its
 // gnoweb path ("/r/..."). Both are set once in init.
 var (
-	self     txlink.Realm
-	selfPath string
+	self        txlink.Realm
+	selfPath    string
+	selfPkgPath string
 )
 
 func init(cur realm) {
 	self = txlink.Realm(cur.PkgPath())
 	selfAddr = cur.Address()
+	selfPkgPath = cur.PkgPath()
 	selfPath = strings.TrimPrefix(cur.PkgPath(), runtime.ChainDomain())
 }
 

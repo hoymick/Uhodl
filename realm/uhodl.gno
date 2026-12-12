@@ -145,6 +145,7 @@ func newGoal(owner address, name string, targetGnot int64, lockDays int) *Goal {
 		lastDay:   -2,
 		Status:    Active,
 	}
+	trackOpen(owner, g.ID)
 	goals.Set(goalKey(g.ID), g)
 	activeCount++
 	byOwner.Set(owner.String(), append(ownerGoals(owner), g.ID))
@@ -199,6 +200,7 @@ func Withdraw(cur realm, id uint64) {
 	keptCount++
 	activeCount--
 	totalBonusPaid += bonus
+	trackClose(g, principal, true)
 
 	pay(cur, g.Owner, principal+bonus+reward)
 }
@@ -235,6 +237,7 @@ func BreakEarly(cur realm, id uint64) {
 	g.Forfeit = forfeit
 	brokenCount++
 	activeCount--
+	trackClose(g, principal, false)
 
 	// Shares are removed first, so the breaker gets nothing back from the pool.
 	// A plan's penalty refills the reward pool that pays plan returns; a free

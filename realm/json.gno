@@ -12,6 +12,7 @@ import (
 //	"json/goal/<id>"      one goal
 //	"json/saver/<addr>"   every goal of one saver, newest first
 //	"json/latest"         the 20 newest goals
+//	"json/proof/<addr>"   one saver's Proof of HODL
 //
 // Amounts are in ugnot, times are unix seconds.
 func renderJSON(parts []string) string {
@@ -35,6 +36,8 @@ func renderJSON(parts []string) string {
 			return `{"error":"not found"}`
 		}
 		return goalJSON(g)
+	case len(parts) == 3 && parts[1] == "proof":
+		return proofJSON(address(parts[2]))
 	case len(parts) == 3 && parts[1] == "saver":
 		ids := ownerGoals(address(parts[2]))
 		items := make([]string, 0, len(ids))
@@ -147,4 +150,16 @@ func jsonStr(s string) string {
 	}
 	b.WriteByte('"')
 	return b.String()
+}
+
+func proofJSON(owner address) string {
+	if !owner.IsValid() {
+		return `{"error":"bad address"}`
+	}
+	kept, broken, keptU, brokenU := Record(owner)
+	conv := Conviction(owner)
+	return `{"address":"` + owner.String() + `","locked":` + i64(LockedFor(owner, 0)) +
+		`,"locked30":` + i64(LockedFor(owner, 30)) + `,"conviction":` + i64(conv) +
+		`,"tier":"` + tierFor(conv) + `","kept":` + strconv.Itoa(kept) + `,"broken":` + strconv.Itoa(broken) +
+		`,"keptUgnot":` + i64(keptU) + `,"brokenUgnot":` + i64(brokenU) + `,"now":` + i64(time.Now().Unix()) + `}`
 }
