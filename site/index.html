@@ -191,7 +191,7 @@ footer .row{justify-content:space-between}
 <main id="app" class="wrap" style="padding-top:18px"><p class="mute">Loading Uhodl…</p></main>
 
 <footer><div class="wrap row">
- <span>Uhodl runs on the Gno.land Onyx testnet. Test GNOT has no value.</span>
+ <span id="netnote">Uhodl runs on Gno.land.</span>
  <span><a href="https://github.com/hoymick/Uhodl">GitHub</a> · <a id="gnoweb" href="#">gnoweb</a> · <a href="/project">About</a> · <a href="https://faucet.gno.land">Get test GNOT</a></span>
 </div></footer>
 <nav class="bottom clay" id="bottom"></nav>
@@ -200,18 +200,46 @@ footer .row{justify-content:space-between}
 
 <script>
 {
-const CFG = {
-  rpc: 'https://rpc.onyx.testnets.gno.land:443',
-  chainId: 'onyx-1',
-  chainName: 'Gno.land Onyx',
-  pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4',
-  jar: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar',
-  web: 'https://onyx.testnets.gno.land'
+// Mainnet first. Until the mainnet realm is enabled (or with ?net=testnet)
+// the app falls back to the Onyx testnet deployment and says so.
+const NETS = {
+  mainnet: {
+    name: 'mainnet', rpc: 'https://rpc.gno.land:443', chainId: 'gnoland-1', chainName: 'Gno.land',
+    pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v1',
+    jar: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar',
+    web: 'https://gno.land', coin: 'GNOT'
+  },
+  testnet: {
+    name: 'testnet', rpc: 'https://rpc.onyx.testnets.gno.land:443', chainId: 'onyx-1', chainName: 'Gno.land Onyx',
+    pkg: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/uhodl/v4',
+    jar: 'gno.land/r/g1pt0p4lsrp3qtm4wq30rvslggyjngagv6vw6qaw/giftjar',
+    web: 'https://onyx.testnets.gno.land', coin: 'test GNOT'
+  }
 };
+const CFG = Object.assign({}, /[?&]net=testnet/.test(location.search) ? NETS.testnet : NETS.mainnet);
+CFG.fellBack = false;
 const U = 1_000_000;
 const S = { addr: null, bal: null, stats: null, offset: 0, mine: [], latest: [], goal: null, missing: false, filter: 'all' };
 const $ = id => document.getElementById(id);
-$('gnoweb').href = CFG.web + CFG.pkg.replace('gno.land', '');
+function netChrome() {
+  $('gnoweb').href = CFG.web + CFG.pkg.replace('gno.land', '');
+  const n = $('netnote');
+  if (n) n.textContent = CFG.name === 'mainnet'
+    ? 'Uhodl runs on Gno.land mainnet. Real GNOT: locks are binding.'
+    : (CFG.fellBack ? 'Mainnet realm not enabled yet, showing the Onyx testnet. ' : '') + 'Uhodl testnet: test GNOT has no value.';
+}
+// Use mainnet if its realm answers, otherwise fall back to testnet.
+async function pickNetwork() {
+  if (CFG.name !== 'mainnet') return;
+  try {
+    const res = await fetch(CFG.rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path: 'vm/qrender', data: btoa(CFG.pkg + ':json/stats') } }) });
+    const j = await res.json();
+    const r = j.result && j.result.response && j.result.response.ResponseBase;
+    if (r && !r.Error && r.Data) return;
+  } catch {}
+  Object.assign(CFG, NETS.testnet); CFG.fellBack = true;
+}
 
 // ---------- icons ----------
 const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -292,7 +320,7 @@ async function ensureNetwork(chainId) {
   if (!r || r.status !== 'success') {
     await adena.AddNetwork({ chainId: CFG.chainId, chainName: CFG.chainName, rpcUrl: CFG.rpc });
     r = await adena.SwitchNetwork(CFG.chainId);
-    if (!r || r.status !== 'success') throw new Error('Please switch Adena to the Onyx testnet');
+    if (!r || r.status !== 'success') throw new Error('Please switch Adena to ' + CFG.chainName);
   }
 }
 async function connect(silent) {
@@ -413,7 +441,7 @@ function poolNote() {
 function home() {
   const st = S.stats, act = S.mine.filter(g => g.status === 'active');
   const saved = act.reduce((a, g) => a + g.balance, 0), ret = act.reduce((a, g) => a + g.reward, 0), bonus = act.reduce((a, g) => a + g.pendingBonus, 0);
-  const missing = S.missing ? `<div class="banner">The Uhodl contract (v4) isn't live on Onyx yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v4</code>, then refresh.</div>` : '';
+  const missing = S.missing ? `<div class="banner">The Uhodl contract isn't live on ${esc(CFG.chainName)} yet. Deploy it with <code>./deploy.sh &lt;address&gt; &lt;key&gt; v4</code>, then refresh.</div>` : '';
   const hero = S.addr
     ? `<div><div class="lbl">Your savings</div><div class="big num">${esc(num(saved))} <small>GNOT</small></div>
        <div class="meta"><div><span>Returns on the way</span><b class="num">+${esc(num(ret))}</b></div><div><span>Pool bonus</span><b class="num">+${esc(num(bonus))}</b></div><div><span>Wallet</span><b class="num">${S.bal == null ? '–' : esc(num(S.bal, 1))}</b></div></div>
@@ -426,7 +454,7 @@ function home() {
   <div class="plans">${plans().map(planCard).join('')}</div>
   <div class="cols" style="margin-top:40px">
    <div><div class="shd" style="margin-top:0"><h2>Your savings</h2>${S.addr ? `<button class="btn" data-act="new">New goal</button>` : ''}</div>
-    ${!S.addr ? `<div class="clay empty"><b>Connect your wallet to see your savings</b><p class="mute">Uhodl works with the Adena wallet on the Onyx testnet.</p><button class="btn brand" id="cbtn3">Connect wallet</button></div>`
+    ${!S.addr ? `<div class="clay empty"><b>Connect your wallet to see your savings</b><p class="mute">Uhodl works with the Adena wallet on ${esc(CFG.chainName)}.</p><button class="btn brand" id="cbtn3">Connect wallet</button></div>`
       : S.mine.length ? `<div class="items">${S.mine.slice(0, 6).map(itemRow).join('')}</div>`
       : `<div class="clay empty"><b>Nothing saved yet</b><p class="mute">Start a plan above, or set a goal of your own.</p><button class="btn brand" data-act="new">New goal</button></div>`}
    </div>
@@ -708,7 +736,9 @@ window.addEventListener('hashchange', route);
 
 // ---------- start ----------
 (async () => {
+  await pickNetwork();
   drawChrome();
+  netChrome();
   await loadStats();
   route();
   let auto = false;
