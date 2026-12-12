@@ -109,7 +109,7 @@ Returns are paid from a **reward pool funded in advance** (`FundRewards`, open t
 
 - **Kept to the end:** savings + reserved return + share of the community pool (penalties from free goals).
 - **Broken early:** 90% of savings back. The reserved return **and the 10% penalty** go back into the reward pool, so every early break refills the pool that pays everyone's returns.
-- **Admin** (the deploying address) can `SetPlanRates` (capped at 30%, only for new deposits), `PausePlans`, `WithdrawRewards` (only coins nobody was promised) and `TransferAdmin`. The admin can never touch savers' balances or reserved returns.
+- **Admin** (the creator's address, set in `realm/plans.gno`; `deploy.sh` puts in yours) can `SetPlanRates` (capped at 30%, only for new deposits), `PausePlans`, `WithdrawRewards` (only coins nobody was promised) and `TransferAdmin`. The admin can never touch savers' balances or reserved returns.
 
 | Function | Who | What it does |
 |---|---|---|
