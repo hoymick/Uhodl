@@ -19,6 +19,8 @@ A lock is a costly signal: the coins can't leave early without a 10% penalty, an
 
 Built for the Gnome Tavern hackathon (DoraHacks · Gno.land).
 
+![How Uhodl fits together](docs/architecture.svg)
+
 ## Live
 
 | | Network | Path | Deploy tx |
@@ -47,6 +49,18 @@ On-chain communities have the mirror problem. Token balances are cheap to borrow
 2. **Save** whenever you like. Consecutive days grow your 🔥 streak. Friends can **gift** into your goal, directly or from another realm.
 3. **When the lock ends, withdraw** your savings, your plan return and your share of the **community pool**.
 4. **Can't wait? Break the lock early.** You get 90% back. The 10% and any pool bonus you had earned go to the savers who kept their locks (or, for plans, back into the reward pool).
+
+### The community pool pays conviction, not just size
+
+Penalties are shared by **GNOT-days promised**: each deposit adds *amount × days left until unlock* to its goal's weight, and extending a lock adds *balance × extra days*. 30 GNOT locked for 90 days earns three times the share of 30 GNOT locked for 30 days. A late top-up only weighs the days it actually promises. The same unit, GNOT-days, is what other realms read as `Conviction(addr)`: the savings engine and the credential reward the same thing.
+
+```
+weight(g)  += deposit × daysUntilUnlock        (and balance × extraDays on ExtendLock)
+acc        += penalty × 10⁹ / totalWeight      (at every penalty)
+bonus(g)    = ⌊weight × acc / 10⁹⌋ − ⌈weight × acc₀ / 10⁹⌉
+```
+
+Each bonus is measured from a rounded-*up* start to a rounded-*down* end, so the bonuses of all savers together can never exceed the coins in the pool. (Our random-play test found that rounding both ends down let claims exceed the pool by 1 ugnot; this is the fix.)
 
 ## Proof of HODL
 
@@ -106,7 +120,8 @@ Limits: minimum deposit 0.1 GNOT; locks 1–3,650 days; names up to 48 character
 
 **Every promise is already in the realm.**
 - A plan's return is reserved the moment you deposit. If the pool can't cover it, the deposit is refused.
-- Pool bonuses use a reward-per-share accumulator with 128-bit math. Rounding always goes down, remainders stay in the pool, and every bonus is capped by coins actually assigned.
+- Pool bonuses use a conviction-weighted reward-per-share accumulator with 128-bit math. Claims round toward the pool, remainders stay in the pool, and the total owed can never exceed coins actually assigned.
+- `Held()` is Uhodl's exact count of what it owes; the bank balance must match it, and `DepositSent` credits only the surplus.
 
 **Calls and coins are checked.**
 - **Direct wallet calls only.** Every user write checks `cur.Previous().IsUserCall()`, so a script in the middle can't make `OriginSend` describe coins Uhodl never received.
@@ -121,19 +136,19 @@ Limits: minimum deposit 0.1 GNOT; locks 1–3,650 days; names up to 48 character
 
 ### Tested by random play
 
-The invariant test, `realm/z_zinvariant_test.gno`, runs 400 seeded random actions by six savers: goals, plans, gifts, early breaks, withdrawals, reward funding, time jumps and theft attempts. After every step it checks five things:
+The invariant test, `realm/z_zinvariant_test.gno`, runs three seeded walks of 400 random actions by six savers each: goals, plans, gifts, early breaks, withdrawals, lock extensions, reward funding, time jumps and theft attempts. After every step it checks:
 
-1. The realm's coins change by exactly what it owes: savings + community pool + reward pool + reserved returns.
-2. Locked savings and reserved returns equal the sums over active goals.
+1. The realm's coins change by exactly what it owes (savings + community pool + reward pool + reserved returns), and by exactly what `Held()` says.
+2. Locked savings, reserved returns and pool weight equal the sums over active goals, and closed goals keep no weight.
 3. Bonuses owed never exceed the community pool.
 4. Every saver's Proof of HODL matches their goals.
 5. A stranger can never withdraw or break someone else's goal.
 
-To confirm the test can actually catch bugs, we planted one: penalties not shared. The test caught it at step 16.
+To confirm the tests can actually catch bugs, we planted 31 of them one at a time (see [SECURITY.md](SECURITY.md)); every one makes the suite fail.
 
 ## Tests
 
-43 tests: 36 for Uhodl, 3 for Gift Jar, 2 for the Den and 2 for the Poll. All pass with gno at master `a9d308e`.
+47 tests: 40 for Uhodl, 3 for Gift Jar, 2 for the Den and 2 for the Poll. All pass with gno at master `a9d308e`. **Mutation testing: 31 of 31 planted bugs are caught** — see [SECURITY.md](SECURITY.md) for the threat model and the full table.
 
 ```sh
 gno test ./realm ./giftjar ./examples/den ./examples/poll
@@ -141,7 +156,7 @@ gno test ./realm ./giftjar ./examples/den ./examples/poll
 
 Coverage beyond the invariant test:
 - Happy paths, owner-only actions, gifts and streaks.
-- Pool sharing in proportion to balance, forfeited bonuses, and no early or double withdrawal.
+- Pool sharing by GNOT-days (3× the days, 3× the share), late top-ups and extensions weighing only what they promise, forfeited bonuses, and no early or double withdrawal.
 - Input validation, foreign denoms and realm callers.
 - Escaping and the JSON views.
 - Plans: returns, forfeits, refusal to over-promise, pro-rata top-ups.
@@ -168,7 +183,8 @@ The script copies the package without tests and rewrites import paths and the ad
 - **Gifts count for the recipient.** A friend's gift raises the owner's conviction. It's real locked money the owner can't move, but a consumer that wants "own money only" should read `GetGoal` and look at `GiftTotal`.
 - **An unlocked-but-not-withdrawn goal** counts in `LockedFor(addr, 0)` but adds nothing to conviction.
 - **Goals are public.** Don't put private details in a goal name.
-- **The pool rewards bigger savers more.** Sharing is proportional to the amount locked.
+- **Bigger and longer locks earn more of the pool.** That is the design (GNOT-days), but a whale with a long lock still earns the most.
+- **A goal keeps its pool weight after its unlock date** until it is withdrawn.
 - **Mainnet is waiting for enablement**, and the testnet deployment (v4) predates Proof of HODL.
 
 ## Roadmap

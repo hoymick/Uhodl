@@ -86,7 +86,7 @@ func renderHome() string {
 	b.WriteString("1. **Create a goal**, such as *Laptop: 50 GNOT, locked 90 days*.\n")
 	b.WriteString("2. **Save** into it whenever you like. Save on consecutive days to grow your 🔥 streak. Friends can gift into your goal too.\n")
 	b.WriteString("3. **When the lock ends**, withdraw everything, plus your share of the community pool.\n")
-	b.WriteString("4. **Can't wait?** Break the lock early: you get 90% back, and the other 10% goes to the savers who are still holding.\n\n")
+	b.WriteString("4. **Can't wait?** Break the lock early: you get 90% back, and the other 10% goes to the savers who are still holding, shared by GNOT-days promised (amount × days locked).\n\n")
 
 	b.WriteString("## Latest goals\n\n")
 	if goals.Size() == 0 {

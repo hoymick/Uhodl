@@ -93,6 +93,7 @@ type Goal struct {
 
 	accrued    int64  // bonus settled so far, owed at withdrawal
 	rewardDebt uint64 // pool accounting, see pool.gno
+	weight     int64  // pool weight in milli-GNOT-days, see pool.gno
 }
 
 var (
@@ -190,6 +191,7 @@ func Withdraw(cur realm, id uint64) {
 	reward := settlePlanReward(g, true)
 	principal := g.Balance
 	removeShares(g.Balance)
+	removeWeight(g)
 
 	g.Balance = 0
 	g.accrued = 0
@@ -226,6 +228,7 @@ func BreakEarly(cur realm, id uint64) {
 	principal := g.Balance
 	penalty := principal * PenaltyBps / 10_000
 	removeShares(principal)
+	removeWeight(g)
 	totalPenalties += penalty
 
 	g.Balance = 0
@@ -272,7 +275,27 @@ func ExtendLock(cur realm, id uint64, extraDays int) {
 	if newUnlock.Sub(time.Now()) > time.Duration(MaxLockDays)*day {
 		panic("a lock cannot end more than " + strconv.Itoa(MaxLockDays) + " days from now")
 	}
+	// The days added from now on are a new promise on the whole balance, so
+	// they add weight. Days already in the past add nothing.
+	now := time.Now()
+	var before int64
+	if now.Before(g.UnlockAt) {
+		before = daysUntil(g.UnlockAt, now)
+	}
+	if after := daysUntil(newUnlock, now); after > before {
+		settle(g)
+		addWeight(g, weightFor(g.Balance, after-before))
+	}
 	g.UnlockAt = newUnlock
+}
+
+// daysUntil returns the whole days from now to t, rounded up (at least 1).
+func daysUntil(t, now time.Time) int64 {
+	d := int64((t.Sub(now) + day - 1) / day)
+	if d < 1 {
+		d = 1
+	}
+	return d
 }
 
 // --- read-only helpers, usable by other realms ---
@@ -340,7 +363,7 @@ func addDeposit(g *Goal, from address, amount int64, now time.Time) {
 	settle(g)
 	g.Balance += amount
 	addShares(amount)
-	g.rewardDebt = debtFor(g.Balance)
+	addWeight(g, weightFor(amount, daysUntil(g.UnlockAt, now)))
 	totalSaved += amount
 	held += amount
 

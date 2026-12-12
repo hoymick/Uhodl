@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+    <marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker>
+    <marker id="u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="960" height="560" fill="#ffffff"/>
+  <text x="480" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Uhodl: savings locks as a live credential</text>
+  <text x="480" y="62" text-anchor="middle" font-size="14" fill="#475569">Every arrow is a call inside one Gno.land transaction: no oracle, no indexer, no bridge</text>
+
+  <!-- savers -->
+  <rect x="40" y="220" width="170" height="120" rx="14" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="125" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Savers</text>
+  <text x="125" y="276" text-anchor="middle" font-size="12" fill="#475569">Adena wallet</text>
+  <text x="125" y="296" text-anchor="middle" font-size="12" fill="#475569">uhodl.pages.dev</text>
+  <text x="125" y="316" text-anchor="middle" font-size="12" fill="#475569">gnoweb pages</text>
+  <line x1="210" y1="280" x2="340" y2="280" stroke="#64748b" stroke-width="2.5" marker-end="url(#u)"/>
+  <text x="275" y="268" text-anchor="middle" font-size="11" fill="#475569">CreateGoal · StartPlan</text>
+  <text x="275" y="300" text-anchor="middle" font-size="11" fill="#475569">Deposit · Withdraw</text>
+  <text x="275" y="316" text-anchor="middle" font-size="11" fill="#475569">BreakEarly · ExtendLock</text>
+
+  <!-- uhodl core -->
+  <rect x="345" y="120" width="290" height="330" rx="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/>
+  <text x="490" y="152" text-anchor="middle" font-size="20" font-weight="800" fill="#312e81">🔒 Uhodl realm</text>
+  <rect x="368" y="168" width="244" height="78" rx="10" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="490" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b4b">Vault</text>
+  <text x="490" y="209" text-anchor="middle" font-size="11" fill="#475569">goals and 30/60/90-day plans</text>
+  <text x="490" y="226" text-anchor="middle" font-size="11.5" fill="#475569">locked to a date · break early = 10%</text>
+  <rect x="368" y="256" width="244" height="78" rx="10" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="490" y="278" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b4b">Pools</text>
+  <text x="490" y="297" text-anchor="middle" font-size="11.5" fill="#475569">penalties shared by GNOT-days promised</text>
+  <text x="490" y="314" text-anchor="middle" font-size="11.5" fill="#475569">plan returns reserved before you deposit</text>
+  <rect x="368" y="344" width="244" height="88" rx="10" fill="#fefce8" stroke="#facc15"/>
+  <text x="490" y="366" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">Proof of HODL (read API)</text>
+  <text x="490" y="385" text-anchor="middle" font-size="11.5" fill="#713f12" font-family="monospace">HasLocked · LockedFor</text>
+  <text x="490" y="402" text-anchor="middle" font-size="11.5" fill="#713f12" font-family="monospace">Conviction · Record · Tier</text>
+  <text x="490" y="420" text-anchor="middle" font-size="11" fill="#854d0e">broken locks: visible at once, forever</text>
+
+  <!-- consumers -->
+  <rect x="730" y="96" width="200" height="96" rx="14" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="830" y="126" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">🍺 Hodlers' Den</text>
+  <text x="830" y="148" text-anchor="middle" font-size="11.5" fill="#475569">room for ≥5 GNOT locked</text>
+  <text x="830" y="165" text-anchor="middle" font-size="11.5" fill="#475569">for 30+ days; checked live</text>
+  <rect x="730" y="236" width="200" height="96" rx="14" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="830" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">🗳️ Conviction polls</text>
+  <text x="830" y="288" text-anchor="middle" font-size="11.5" fill="#475569">vote weight = GNOT-days;</text>
+  <text x="830" y="305" text-anchor="middle" font-size="11.5" fill="#475569">break a lock, lose the vote</text>
+  <rect x="730" y="376" width="200" height="96" rx="14" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="830" y="406" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">🎁 Gift Jar</text>
+  <text x="830" y="428" text-anchor="middle" font-size="11.5" fill="#475569">pays into a friend's goal</text>
+  <text x="830" y="445" text-anchor="middle" font-size="11.5" fill="#475569">with a note (realm → realm)</text>
+
+  <path d="M730 144 C 680 144, 660 360, 614 372" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#r)"/>
+  <path d="M730 284 C 690 284, 660 380, 614 392" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#r)"/>
+  <path d="M730 424 C 690 424, 660 220, 614 210" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#w)"/>
+  <text x="690" y="210" text-anchor="middle" font-size="11" fill="#2563eb">reads</text>
+  <text x="724" y="452" text-anchor="end" font-size="11" fill="#16a34a">DepositSent</text>
+
+  <!-- legend -->
+  <line x1="300" y1="510" x2="340" y2="510" stroke="#2563eb" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="348" y="514" font-size="12" fill="#334155">reads the credential</text>
+  <line x1="500" y1="510" x2="540" y2="510" stroke="#16a34a" stroke-width="2.5" marker-end="url(#w)"/>
+  <text x="548" y="514" font-size="12" fill="#334155">pays in from another realm</text>
+</svg>
