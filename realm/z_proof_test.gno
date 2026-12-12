@@ -54,6 +54,9 @@ func TestConvictionIsAmountTimesDaysLeft(cur realm, t *testing.T) {
 	uassert.Equal(t, int64(20*90), hodl.Conviction(priya))
 	uassert.Equal(t, int64(30*gnot), hodl.LockedFor(priya, 0), "an ended lock still holds coins until withdrawn")
 	uassert.Equal(t, int64(20*gnot), hodl.LockedFor(priya, 1))
+	// A lock that ended a day ago adds nothing either.
+	skipDays(1)
+	uassert.Equal(t, int64(20*89), hodl.Conviction(priya))
 
 	// Withdrawing the ended lock is a kept promise.
 	testing.SetRealm(testing.NewUserRealm(priya))

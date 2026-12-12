@@ -50,6 +50,7 @@ func skipDays(days int) {
 // Runs first, while no goal exists yet.
 func TestPoolWaitsWhenNobodyElseIsSaving(cur realm, t *testing.T) {
 	urequire.Equal(t, int64(0), hodl.TotalLocked())
+	pool0 := hodl.PoolSize() // rounding dust left by earlier tests, if any
 
 	testing.SetRealm(testing.NewUserRealm(alice))
 	send(10 * gnot)
@@ -58,7 +59,7 @@ func TestPoolWaitsWhenNobodyElseIsSaving(cur realm, t *testing.T) {
 	send(0)
 	hodl.BreakEarly(cross(cur), id)
 	// Nobody else is saving: the 1 GNOT penalty waits in the pool.
-	uassert.Equal(t, int64(1*gnot), hodl.PoolSize())
+	uassert.Equal(t, pool0+1*gnot, hodl.PoolSize())
 
 	// The next penalty is shared with the waiting pool among active savers.
 	testing.SetRealm(testing.NewUserRealm(bob))

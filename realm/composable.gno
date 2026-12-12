@@ -66,3 +66,8 @@ var (
 	realmDeposits  int   // deposits made by other realms
 	realmDeposited int64 // ugnot paid in by other realms
 )
+
+// Held returns every ugnot Uhodl knows it owes: locked savings, the community
+// pool, the reward pool and reserved returns. The realm's bank balance should
+// equal it; anything above it is a payment waiting for DepositSent.
+func Held() int64 { return held }
